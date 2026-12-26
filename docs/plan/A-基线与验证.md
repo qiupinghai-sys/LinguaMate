@@ -19,6 +19,6 @@
 | A02 | main 空仓库可由本机用户访问，未提交、未配置远端。忽略本地密钥、数据库、依赖和构建产物 | git status、git check-ignore |
 | A03、A04 | Java 21.0.5、Maven Wrapper 3.9.9、Spring Boot 3.5.7、Node 22.18.0、Vue 3。随机端口 HTTP 健康检查和 Vue 类型检查、构建通过 | [启动与验证](../../README.md) |
 | A05 | 独立 MySQL 8.0.41 上 V1 首迁成功，重启显示 No migration necessary。DB01 核对 16 张业务表、22 条外键、34 条 CHECK 和唯一 V1 记录。DB02 验证已发布版本唯一性、归档与旧轮次。DB03 确认跨用户、跨版本写入被 1452 拒绝。DB05 测试来源全空及双来源被 3819 拒绝，两种单来源可写。用例事务回滚 | [DatabaseTest](../../backend/src/test/java/com/linguamate/DatabaseTest.java) |
-| A06 | 独立前端目录从锁文件安装并构建。Maven 验证在专用库执行。需要远端实际运行 verify 并设为必需检查 | [工作流](../../.github/workflows/verify.yml) |
+| A06 | cd10b5d 的前端构建、MySQL 空库迁移与后端测试全部通过。main 强制 GitHub Actions 的 verify 检查，管理员同样适用。测试 PR #1 在 verify 失败后为 blocked，未合并 | [成功构建](https://github.com/qiupinghai-sys/LinguaMate/actions/runs/51900691636) · [拦截样例](https://github.com/qiupinghai-sys/LinguaMate/pull/1) |
 | A07 | MockMvc 检查未知字段、超大 ID、UTC、数值分页、400/404/429/500、追踪号、禁止缓存和日志敏感标记 | [ApiTest](../../backend/src/test/java/com/linguamate/ApiTest.java) |
 | A08 | Chrome 本地访问开发代理 5179 → 8080，360、768、1440 宽度无横向溢出。检查五项导航、未登录重定向、模拟 403 EMAIL_UNVERIFIED、拦截健康请求后恢复。真实认证由 B01 提供 | [前端入口](../../frontend/src/main.ts) |
