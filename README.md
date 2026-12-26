@@ -21,6 +21,12 @@ Set-Location backend
 
 前端执行 npm run build。后端使用专用空测试库，设置 TEST_DB_URL、TEST_DB_USER、TEST_DB_PASSWORD，在 backend 执行 ./mvnw verify（Windows 使用 .\mvnw.cmd verify）。测试只允许库名 linguamate_test。测试账号只应有该库权限。
 
+## 账号邮件
+
+开发环境默认在启动后端的工作目录下写入 .local/mail，每封邮件是一个随机命名的 UTF-8 文本文件。该目录含一次性链接，请勿共享或提交。用前端实际地址设置 APP_MAIL_ORIGIN（默认 http://localhost:5173）。邮件链接将令牌放在 URL 片段，页面提交时才传给后端。
+
+生产配置使用 Resend，需要 APP_ORIGIN（HTTPS 前端地址）、MAIL_FROM（已验证发件人）和 RESEND_API_KEY。开发环境可通过 APP_MAIL_MODE=resend 和 APP_MAIL_ORIGIN 切换。不要把密钥写进 Git。适配器测试仅使用本地 HTTP 模拟服务。
+
 ## A 阶段交付范围
 
 开发模式访问 /preview 查看导航和连接状态。该页面不请求个人数据，不代表已登录。正式构建不注册预览路由。认证及业务界面在 B 阶段起逐步接入。资源 ID 在 Java DTO 中用 Long，分页统计用基本类型 long。
