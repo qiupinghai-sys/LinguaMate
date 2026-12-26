@@ -33,6 +33,46 @@ class AccountFlowTest extends SessionTest {
         return raw.getValue();
     }
 
+    @Test void passwordRecovery() throws Exception {
+        var client=new MockHttpSession();
+        send(client,"register",credentials).andExpect(status().isCreated());
+        send(client,"verify",Map.of("token",captured(false))).andExpect(status().isOk());
+        var oldSession=(MockHttpSession)send(client,"login",credentials).andExpect(status().isOk())
+            .andReturn().getRequest().getSession(false);
+        var other=new MockHttpSession();
+        var unknown=send(other,"forgot-password",Map.of("email","unknown@example.org"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        send(other,"forgot-password",Map.of("email",address))
+            .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string(unknown));
+        verify(mail,timeout(5000)).trySend(eq(address),anyString(),eq(true));
+        String first=captured(true);
+        send(other,"forgot-password",Map.of("email",address)).andExpect(status().isOk());
+        verify(mail,timeout(5000).times(2)).trySend(eq(address),anyString(),eq(true));
+        String next="replaced-password-2026";
+        send(other,"reset-password",Map.of("token",first,"password",next)).andExpect(status().isBadRequest());
+        var reset=Map.of("token",captured(true),"password",next);
+        send(other,"reset-password",reset).andExpect(status().isOk());
+        send(other,"reset-password",reset).andExpect(status().isBadRequest());
+        http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/me")
+            .session(oldSession)).andExpect(status().isUnauthorized());
+        send(other,"login",credentials).andExpect(status().isUnauthorized());
+        send(other,"login",Map.of("email",address,"password",next)).andExpect(status().isOk());
+    }
+
+    @Test void expiredLinksAreRejected() throws Exception {
+        var client=new MockHttpSession();
+        send(client,"register",credentials).andExpect(status().isCreated());
+        String link=captured(false);
+        db.update("UPDATE email_verification_tokens SET created_at=now()-INTERVAL 2 DAY,expires_at=now()-INTERVAL 1 DAY WHERE token_hash=?",SecretToken.digest(link));
+        send(client,"verify",Map.of("token",link)).andExpect(status().isBadRequest());
+        signup.verify(signup.issue(address));
+        send(client,"forgot-password",Map.of("email",address)).andExpect(status().isOk());
+        verify(mail,timeout(5000)).trySend(eq(address),anyString(),eq(true));
+        String reset=captured(true);
+        db.update("UPDATE password_reset_tokens SET created_at=now()-INTERVAL 2 DAY,expires_at=now()-INTERVAL 1 DAY WHERE token_hash=?",SecretToken.digest(reset));
+        send(client,"reset-password",Map.of("token",reset,"password",PASS)).andExpect(status().isBadRequest());
+    }
+
     @Test void registerAndRace() throws Exception {
         var browser=new MockHttpSession();
         send(browser,"register",credentials).andExpect(status().isCreated());
