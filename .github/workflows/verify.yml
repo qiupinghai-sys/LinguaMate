@@ -34,6 +34,14 @@ jobs:
       - name: Vue type check and build
         working-directory: frontend
         run: npm ci && npm run build
+      - name: Bootstrap Maven Wrapper with bounded download retries
+        working-directory: backend
+        run: |
+          for delay in 0 10 30; do
+            sleep "$delay"
+            if sh ./mvnw --version; then exit 0; fi
+          done
+          exit 1
       - name: Migrate clean schema and run contracts
         working-directory: backend
         env:
