@@ -52,7 +52,10 @@ async function submit(){
   notice.value=''
   if(register||reset){
     const length=Array.from(password.value).length
-    if(length<12||length>64){error.value='密码需为 12～64 个字符。';return}
+    if(length<6||length>64||!/[A-Za-z]/.test(password.value)||!/[0-9]/.test(password.value)){
+      error.value='密码需为 6～64 个字符，至少包含一个英文字母和一个数字。'
+      return
+    }
     if(confirmation.value!==password.value){error.value='两次密码不一致。';return}
   }
   const payload=reset?{token:token.value,password:password.value}:verify&&token.value?
@@ -124,7 +127,7 @@ async function submit(){
           <label>{{reset?'新密码':'密码'}}
             <input v-model="password" :type="show?'text':'password'" :autocomplete="login?'current-password':'new-password'" required>
           </label>
-          <small v-if="!login">使用 12～64 个字符。</small>
+          <small v-if="!login">6～64 个字符，至少包含一个英文字母和一个数字。</small>
           <label v-if="!login">确认密码
             <input v-model="confirmation" :type="show?'text':'password'" autocomplete="new-password" required>
           </label>

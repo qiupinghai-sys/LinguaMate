@@ -39,6 +39,18 @@ class AccountFlowTest extends SessionTest {
         return raw.getValue();
     }
 
+    @Test void newPasswordPolicy() throws Exception {
+        var browser=new MockHttpSession();
+        for(String invalid:List.of("1234a","abcdef","123456","汉字测试12","ABCDEF１","a1"+"x".repeat(63))) {
+            send(browser,"register",Map.of("email",address,"password",invalid))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+            send(browser,"reset-password",Map.of("token","unused","password",invalid))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+        SignupApi.validatePassword("A1"+"x".repeat(62));
+        send(browser,"register",Map.of("email",address,"password","abc123")).andExpect(status().isCreated());
+    }
+
     @Test void passwordRecovery() throws Exception {
         var client=new MockHttpSession();
         send(client,"register",credentials).andExpect(status().isCreated());
@@ -54,7 +66,7 @@ class AccountFlowTest extends SessionTest {
         String first=captured(true);
         send(other,"forgot-password",Map.of("email",address)).andExpect(status().isOk());
         verify(mail,timeout(5000).times(2)).trySend(eq(address),anyString(),eq(true));
-        String next="replaced-password-2026";
+        String next="A12345";
         send(other,"reset-password",Map.of("token",first,"password",next)).andExpect(status().isBadRequest());
         var reset=Map.of("token",captured(true),"password",next);
         send(other,"reset-password",reset).andExpect(status().isOk());

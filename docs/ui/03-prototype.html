@@ -13,7 +13,7 @@ menu.onchange=()=>location.hash=menu.value;
 const card=(s,c='')=>'<article class="'+c+'">'+s+'</article>', field=(s,t='text')=>'<label>'+s+'<input autocomplete="off" type="'+t+'"></label>',mail=field('邮箱','email'),pw=field('密码','password'),pair=field('新密码','password')+field('确认密码','password'),jp=s=>'<strong lang="ja">'+s+'</strong>',lesson=jp('～たいです')+'<p>表达自己想做的事</p>',ex=jp('ラーメンが食べたいです。')+'<p>我想吃拉面。</p>',error=card('语法错误 · 动词接续<p>食べるたい → 食べたい</p>取「食べます」的ます形词干「食べ」，再接「たい」。','gold'),chat=card('店员 · 今日は何が食べたいですか。')+card('我 · ラーメンをお願いします。','gold'),choices=a=>'<select aria-label="选择条件">'+a.split(' ').map(s=>'<option>'+s+'</option>').join('')+'</select> ';
 const views=[
 '学一句，马上用日语说出来。'+card('体验内容 · N5'+ex),
-mail+pw,mail+pair+'<small>建议使用 12～64 个字符</small>',
+mail+pw,mail+pair+'<small>建议使用 6～64 个字符，含英文字母和数字</small>',
 card('验证链接已打开<p>请确认验证 m•••@example.com</p>'),
 mail+'我们会向已注册的邮箱发送重置链接。',pair,
 card('继续学习 · N5<p>'+lesson+'</p><progress value="4" max="5"></progress>已提交 4 / 5 题')+'已完成 2 节　·　最近学习 今天 10:25'+card('推荐会话　餐厅点餐'),

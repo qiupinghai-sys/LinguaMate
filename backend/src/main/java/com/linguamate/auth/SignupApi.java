@@ -30,7 +30,11 @@ class SignupApi {
 
     static void validatePassword(String password) {
         int count=password.codePointCount(0,password.length());
-        if(count<12 || count>64) throw new ApiFailure(ApiFailure.Code.VALIDATION_ERROR);
+        if(count<6 || count>64
+                || password.chars().noneMatch(c -> c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z')
+                || password.chars().noneMatch(c -> c >= '0' && c <= '9')) {
+            throw new ApiFailure(ApiFailure.Code.VALIDATION_ERROR);
+        }
     }
 
     @PostMapping("/register")

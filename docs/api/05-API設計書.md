@@ -71,7 +71,7 @@
 
 ### 3.1 账号与个人资料 · FR-001～004
 
-- 注册、登录、重发与重置按数据库设计统一规范化邮箱。新密码 12～64 字符，登录仅要求非空。确认密码只在页面比较。注册成功创建 PENDING 账号，201 返回受理提示。账号已建但发送失败时引导 P04 重发，不重复注册。
+- 注册、登录、重发与重置按数据库设计统一规范化邮箱。新密码 6～64 字符，必须同时包含英文字母和数字，登录仅要求非空。确认密码只在页面比较。注册成功创建 PENDING 账号，201 返回受理提示。账号已建但发送失败时引导 P04 重发，不重复注册。
 - 验证链接与重置链接由前端接收，令牌作为 JSON 请求体提交。按令牌用途校验，过期、已撤销或已使用统一返回 TOKEN_INVALID。密码重置成功撤销旧会话。重发和忘记密码不区分邮箱是否存在。
 - PATCH /me 最少一个字段，未传字段保持原值。新邮箱单独申请，验证前用旧邮箱登录。重发时传待验证的新邮箱，消费时重新校验唯一性。注册时间和账号标识不可修改。
 
@@ -177,11 +177,11 @@ Idempotency-Key: answer-301-805-a
 | 模型 | 字段及类型 |
 |---|---|
 | Csrf | `token` string |
-| Register | `email` email(1–254)，`password` string(12–64) |
+| Register | `email` email(1–254)，`password` string(6–64，英文字母和数字均必需) |
 | Login | `email` email(1–254)，`password` string |
 | Email | `email` email(1–254) |
 | Token | `token` string |
-| Reset | `token` string，`password` string(12–64) |
+| Reset | `token` string，`password` string(6–64，英文字母和数字均必需) |
 | User | `id` ID，`email` email(1–254)，`displayName?` string(1–30)，`level?` N5 / N4 / N3，`createdAt` date-time，`pendingEmail?` email(1–254) |
 | Profile | `displayName?` string(1–30)，`level?` N5 / N4 / N3 |
 | Receipt | `message` string |
