@@ -1,0 +1,94 @@
+erDiagram
+    users {
+        bigint id PK
+    }
+    users ||..o{ email_verification_tokens : "user_id"
+    email_verification_tokens {
+        bigint id PK
+        bigint user_id FK
+    }
+    users ||..o{ password_reset_tokens : "user_id"
+    password_reset_tokens {
+        bigint id PK
+        bigint user_id FK
+    }
+    grammar_courses {
+        bigint id PK
+    }
+    grammar_courses ||..o{ course_versions : "course_id"
+    course_versions {
+        bigint id PK
+        bigint course_id FK
+    }
+    course_versions ||..o{ grammar_examples : "version_id"
+    grammar_examples {
+        bigint id PK
+        bigint version_id FK
+    }
+    course_versions ||..o{ grammar_exercises : "version_id"
+    grammar_exercises {
+        bigint id PK
+        bigint version_id FK
+    }
+    conversation_scenarios {
+        bigint id PK
+    }
+    course_versions ||..o{ course_scenarios : "version_id"
+    conversation_scenarios ||..o{ course_scenarios : "scenario_id"
+    course_scenarios {
+        bigint id PK
+        bigint version_id FK
+        bigint scenario_id FK
+    }
+    users ||..o{ learning_records : "user_id"
+    grammar_courses ||..o{ learning_records : "course_id"
+    learning_records {
+        bigint id PK
+        bigint user_id FK
+        bigint course_id FK
+    }
+    users ||..o{ exercise_sessions : "user_id"
+    course_versions ||..o{ exercise_sessions : "version_id"
+    exercise_sessions {
+        bigint id PK
+        bigint user_id FK
+        bigint version_id FK
+    }
+    exercise_sessions ||..o{ exercise_attempts : "session_id"
+    grammar_exercises ||..o{ exercise_attempts : "exercise_id"
+    exercise_attempts {
+        bigint id PK
+        bigint session_id FK
+        bigint exercise_id FK
+    }
+    users ||..o{ conversations : "user_id"
+    conversation_scenarios ||..o{ conversations : "scenario_id"
+    course_versions |o..o{ conversations : "version_id"
+    conversations {
+        bigint id PK
+        bigint user_id FK
+        bigint scenario_id FK
+        bigint version_id FK
+    }
+    conversations ||..o{ conversation_messages : "conversation_id"
+    conversation_messages {
+        bigint id PK
+        bigint conversation_id FK
+    }
+    users ||..o{ error_records : "user_id"
+    course_versions |o..o{ error_records : "version_id"
+    exercise_attempts |o..o{ error_records : "attempt_id"
+    conversation_messages |o..o{ error_records : "message_id"
+    error_records {
+        bigint id PK
+        bigint user_id FK
+        bigint version_id FK
+        bigint attempt_id FK
+        bigint message_id FK
+    }
+    users |o..o{ ai_usage_logs : "user_id"
+    ai_usage_logs {
+        bigint id PK
+        bigint user_id FK
+    }
+

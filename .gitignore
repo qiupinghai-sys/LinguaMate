@@ -1,0 +1,13 @@
+/.local/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml
+*.log
+node_modules/
+dist/
+target/
+*.tsbuildinfo
+.DS_Store

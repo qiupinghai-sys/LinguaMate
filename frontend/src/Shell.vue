@@ -1,0 +1,83 @@
+<script setup lang="ts">
+import {computed, ref, onMounted} from 'vue'
+import {useRoute} from 'vue-router'
+import {api} from './api'
+
+const dev = import.meta.env.DEV
+const route = useRoute()
+const nav = [
+  ['dashboard','学习首页','首页','M3 10 12 3l9 7v11H3z M9 21v-7h6v7'],
+  ['courses','语法课程','课程','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
+  ['conversation','AI 会话','会话','M21 11a9 8 0 0 1-12 8l-6 2 1-6a9 8 0 1 1 17-4Z M8 11h.1m4 0h.1m4 0h.1'],
+  ['history','学习记录','记录','M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v6l4 2'],
+  ['mistakes','我的错题','错题','M5 3h14v18l-7-5-7 5z M9 9h6']
+]
+const current = computed(()=>{
+  const key = route.meta.preview ? route.query.tab : route.path.split('/')[1]
+  return nav.find(([slug])=>slug===key) ?? nav[0]
+})
+const authTitle:Record<string,string> = {'/login':'登录','/register':'注册','/verify-email':'邮箱验证',
+  '/forgot-password':'忘记密码','/reset-password':'重置密码'}
+const state = ref<'loading'|'error'|'empty'>('loading')
+async function check(){
+  state.value='loading'
+  try {
+    const result = await api.get('/health',{timeout:5000})
+    state.value=result.data?.status==='UP'?'empty':'error'
+  } catch { state.value='error' }
+}
+onMounted(check)
+</script>
+
+<template>
+  <div class="layout">
+    <aside>
+      <div class="brand"><span>あ</span> LinguaMate</div>
+      <nav aria-label="学习导航">
+        <RouterLink v-for="[slug,title,label,path] in nav" :key="slug"
+          :to="route.meta.preview ? '/preview?tab='+slug : '/'+slug"
+          :class="{selected:current[0]===slug && !authTitle[route.path]}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path"/></svg>
+          <span class="desktop">{{title}}</span><span class="mobile">{{label}}</span>
+        </RouterLink>
+      </nav>
+      <small class="desktop">日本語を、少しずつ。</small>
+    </aside>
+    <main>
+      <header>
+        <h1>{{authTitle[route.path] || (route.path==='/settings'?'个人设置':current[1])}}</h1>
+        <span role="status" :class="state">{{state==='empty'?'● 服务已连接':state==='loading'?'正在连接…':'服务未连接'}}</span>
+      </header>
+      <div class="hero">
+        <div class="sun"></div>
+        <svg viewBox="0 0 400 200" aria-hidden="true" class="fuji">
+          <path fill="#87b5a6" d="M0 200 105 146 190 51 239 51 313 138 400 173V200"/>
+          <path fill="#fffaf0" d="M144 102 190 51 239 51 285 105 249 91 238 109 209 87 183 109 181 91Z"/>
+          <path fill="#407e70" d="M0 200 Q80 128 183 167 T400 131 V200"/>
+          <path fill="#215a51" d="M100 200 Q180 166 260 176 T400 159 V200"/>
+        </svg>
+        <div class="relative">
+          <small>LINGUAMATE　 /　 日本語</small>
+          <h2 lang="ja">こんにちは。</h2>
+          <p>从一句日语开始，练习日常会话。</p>
+        </div>
+      </div>
+      <section aria-live="polite">
+        <div v-if="state==='loading'" class="animate-pulse">正在加载学习空间…</div>
+        <template v-else-if="state==='error'">
+          <h3>暂时无法连接学习服务</h3><p>请检查后端是否已启动。</p>
+          <button @click="check">重新连接</button>
+        </template>
+        <template v-else-if="authTitle[route.path]">
+          <h3>{{authTitle[route.path]}}功能尚未开放</h3><p>账号服务将在 B 阶段接入。</p>
+          <RouterLink v-if="dev" to="/preview">返回开发预览</RouterLink>
+        </template>
+        <template v-else>
+          <h3>{{current[0]==='dashboard'?'还没有学习记录':'暂无'+current[1]+'内容'}}</h3>
+          <p v-if="route.meta.preview">开发预览 · 当前仅展示页面框架，未加载个人数据。</p>
+          <RouterLink v-if="route.meta.preview" to="/login">查看登录入口 →</RouterLink>
+        </template>
+      </section>
+    </main>
+  </div>
+</template>

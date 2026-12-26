@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+body { margin:0; color:#183732; background:#f5f8f6; font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif }
+.layout { display:grid; grid-template-columns:224px minmax(0,1fr); min-height:100dvh }
+aside { display:flex; flex-direction:column; background:white; padding:36px 18px; border-right:1px solid #e0e8e5 }
+.brand,nav a,header { display:flex; align-items:center }
+.brand { font-weight:750; font-size:21px; gap:9px; margin:0 auto 48px }
+.brand span { display:grid; place-items:center; color:white; background:#116454; border-radius:12px; width:40px; height:40px }
+nav a { gap:14px; padding:14px 20px; border-radius:12px; margin-bottom:6px }
+nav a:hover { background:#f1f6f4 }
+nav .selected { background:#deefe8; color:#115a4b; font-weight:650 }
+nav svg { width:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+aside small { margin:auto auto 0; color:#53766c }
+main { width:100%; max-width:1080px; margin:0 auto; padding:42px 5% }
+header { justify-content:space-between; margin-bottom:28px }
+header span { font-size:13px; color:#116454 }
+.error { color:#a12e32 }
+h1,h2,h3 { font-weight:700 }
+h1 { font-size:26px }
+h2 { font-size:clamp(30px,4vw,46px); margin:12px 0 }
+h3 { font-size:20px }
+.hero,section { border-radius:24px; overflow:hidden }
+.hero { background:#dceee6; position:relative; padding:50px 6% }
+.hero small { font-weight:700; letter-spacing:2px; color:#286357 }
+.sun { background:#f2a888; position:absolute; border-radius:50%; width:11%; aspect-ratio:1; top:16%; right:10% }
+.fuji { width:52%; position:absolute; right:0; bottom:0 }
+section { background:white; border:1px solid #dce8e3; margin-top:24px; text-align:center; padding:54px 20px }
+section p { color:#577168; margin:8px auto 24px }
+section a,button { display:inline-block; color:white; background:#116454; padding:11px 24px; border-radius:12px; cursor:pointer }
+:focus-visible { outline:3px solid #b75f30; outline-offset:3px }
+.mobile { display:none }
+@media(max-width:1023px){
+  .layout { display:block }
+  aside { padding:12px 16px }
+  .brand { margin:0 0 8px }
+  .desktop { display:none }
+  .mobile { display:block }
+  nav { display:flex; justify-content:space-around }
+  nav a { margin:0; padding:10px 14px }
+  main { padding:24px 5% }
+}
+@media(max-width:767px){
+  .brand { margin:0; font-size:18px }
+  .brand span { width:32px; height:32px }
+  main { padding:20px 16px calc(108px + env(safe-area-inset-bottom)) }
+  h1 { font-size:22px }
+  header { margin-bottom:16px }
+  nav { position:fixed; bottom:0; left:0; right:0; background:white; z-index:2; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); border-top:1px solid #dfebe5 }
+  nav a { flex-direction:column; gap:3px; font-size:13px; min-width:48px; padding:7px 10px }
+  .hero { padding:24px 20px 94px }
+  .hero p { font-size:14px }
+  .fuji { width:min(70%,260px) }
+  .sun { top:auto; bottom:64px; width:42px }
+  section { margin-top:16px; padding:28px 16px }
+}
