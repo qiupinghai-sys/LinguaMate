@@ -1,0 +1,64 @@
+package com.linguamate.auth;
+
+import com.linguamate.common.ApiFailure;
+import com.linguamate.email.AccountMail;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+class SignupApi {
+    record Register(@NotBlank @Email @Size(max=254) String email, @NotNull String password) {}
+    record EmailInput(@NotBlank @Email @Size(max=254) String email) {}
+    record Token(@NotBlank @Size(max=128) String token) {}
+
+    private final PasswordEncoder encoder;
+    private final Signup signup;
+    private final AccountMail mail;
+    private final Throttle throttle;
+    SignupApi(PasswordEncoder encoder,Signup signup,AccountMail mail,Throttle throttle) {
+        this.encoder=encoder;
+        this.signup=signup;
+        this.mail=mail;
+        this.throttle=throttle;
+    }
+
+    static void validatePassword(String password) {
+        int count=password.codePointCount(0,password.length());
+        if(count<12 || count>64) throw new ApiFailure(ApiFailure.Code.VALIDATION_ERROR);
+    }
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    Map<String,String> register(@Valid @RequestBody Register input,HttpServletRequest req) {
+        throttle.check("register:"+req.getRemoteAddr(),15);
+        validatePassword(input.password());
+        String address=Accounts.normalize(input.email());
+        String raw=signup.create(address,encoder.encode(input.password()));
+        // create() has committed. A mail outage must not roll back the account.
+        boolean sent=mail.trySend(address,raw,false);
+        return Map.of("message",sent?"验证邮件已发送":"账号已创建，邮件发送失败，请重新发送");
+    }
+
+    @PostMapping("/verify")
+    Map<String,String> verify(@Valid @RequestBody Token input,HttpServletRequest req) {
+        throttle.check("verify:"+req.getRemoteAddr(),30);
+        signup.verify(input.token());
+        return Map.of("message","邮箱已验证");
+    }
+
+    @PostMapping("/resend")
+    Map<String,String> resend(@Valid @RequestBody EmailInput input,HttpServletRequest req) {
+        String email=Accounts.normalize(input.email());
+        throttle.check("resend-ip:"+req.getRemoteAddr(),20);
+        throttle.check("resend:"+email,3);
+        String token=signup.issue(email);
+        if(token!=null) mail.trySend(email,token,false);
+        return Map.of("message","如果该账号等待验证，请查收新邮件。未收到时请稍后重试。");
+    }
+}

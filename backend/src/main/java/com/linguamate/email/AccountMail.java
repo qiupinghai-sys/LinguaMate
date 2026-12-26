@@ -33,6 +33,16 @@ public class AccountMail {
         };
     }
 
+    public boolean trySend(String recipient, String token, boolean reset) {
+        try {
+            send(recipient,token,reset);
+            return true;
+        } catch (Delivery.Failed ex) {
+            org.slf4j.LoggerFactory.getLogger(AccountMail.class).warn("Account mail delivery failed");
+            return false;
+        }
+    }
+
     public void send(String recipient, String token, boolean reset) {
         String subject=reset?"重置 LinguaMate 密码":"验证 LinguaMate 邮箱";
         String route=reset?"/reset-password":"/verify-email";
