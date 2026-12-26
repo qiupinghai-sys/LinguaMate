@@ -9,7 +9,7 @@ import java.time.Duration;
 import java.util.*;
 
 interface Delivery {
-    void deliver(String recipient,String subject,String text);
+    void deliver(String recipient,String subject,String text,String html);
 
     class Failed extends RuntimeException {
         Failed() { super("Mail delivery failed"); }
@@ -17,7 +17,7 @@ interface Delivery {
 }
 
 record LocalDelivery(Path dir) implements Delivery {
-    public void deliver(String recipient,String subject,String text) {
+    public void deliver(String recipient,String subject,String text,String html) {
         try {
             Files.createDirectories(dir);
             var path=dir.resolve(UUID.randomUUID()+".txt");
@@ -39,14 +39,18 @@ final class ResendDelivery implements Delivery {
         this.json=json;
     }
 
-    public void deliver(String recipient,String subject,String text) {
+    public void deliver(String recipient,String subject,String text,String html) {
         try {
-            var body=json.writeValueAsBytes(Map.of("from",from,"to",List.of(recipient),"subject",subject,"text",text));
+            var body=json.writeValueAsBytes(Map.of("from",from,"to",List.of(recipient),"subject",subject,"text",text,"html",html));
             var request=HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(8))
                 .header("Content-Type","application/json").header("Authorization","Bearer "+key)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body)).build();
-            int code=http.send(request,HttpResponse.BodyHandlers.discarding()).statusCode();
-            if (code<200 || code>=300) throw new Failed();
+            var response=http.send(request,HttpResponse.BodyHandlers.ofByteArray());
+            int code=response.statusCode();
+            if (code<200 || code>=300 || json.readTree(response.body()).path("id").asText("").isBlank()) {
+                org.slf4j.LoggerFactory.getLogger(ResendDelivery.class).warn("Resend rejected mail or returned no id, HTTP {}",code);
+                throw new Failed();
+            }
         } catch (IOException e) { throw new Failed(); }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new Failed(); }
     }

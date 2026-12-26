@@ -42,7 +42,7 @@ class SignupApi {
         String raw=signup.create(address,encoder.encode(input.password()));
         // create() has committed. A mail outage must not roll back the account.
         boolean sent=mail.trySend(address,raw,false);
-        return Map.of("message",sent?"验证邮件已发送":"账号已创建，邮件发送失败，请重新发送");
+        return Map.of("message",mail.verificationNotice(sent));
     }
 
     @PostMapping("/verify")
@@ -59,6 +59,7 @@ class SignupApi {
         throttle.check("resend:"+email,3);
         String token=signup.issue(email);
         if(token!=null) mail.trySend(email,token,false);
-        return Map.of("message","如果该账号等待验证，请查收新邮件。未收到时请稍后重试。");
+        return Map.of("message",mail.local()?"本地模式：若账号待验证，请查看 .local/mail，不会发送到真实邮箱。"
+            :"已受理重发请求。若账号待验证，请检查邮箱和垃圾邮件。");
     }
 }

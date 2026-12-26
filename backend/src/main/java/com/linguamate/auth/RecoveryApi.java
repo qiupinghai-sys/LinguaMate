@@ -45,7 +45,8 @@ class RecoveryApi {
         } catch(RejectedExecutionException busy) {
             throw new ApiFailure(ApiFailure.Code.SERVICE_UNAVAILABLE);
         }
-        return Map.of("message","如果该邮箱已注册，你会收到重置邮件。");
+        return Map.of("message",mail.local()?"本地模式：若账号已验证，请查看 .local/mail，不会发送到真实邮箱。"
+            :"已受理请求。若账号已验证，请检查邮箱和垃圾邮件。");
     }
 
     record Reset(@NotBlank @Size(max=128) String token,@NotNull String password) {}

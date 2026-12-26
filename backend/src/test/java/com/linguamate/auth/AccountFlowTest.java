@@ -20,6 +20,12 @@ class AccountFlowTest extends SessionTest {
     final String address=UUID.randomUUID()+"@example.org";
     final Map<String,String> credentials=Map.of("email",address,"password",PASS);
 
+    @BeforeEach void mailReceipt() {
+        when(mail.local()).thenReturn(true);
+        when(mail.trySend(anyString(),anyString(),anyBoolean())).thenReturn(true);
+        when(mail.verificationNotice(anyBoolean())).thenCallRealMethod();
+    }
+
     @AfterEach void cleanup() {
         for (String table:List.of("email_verification_tokens","password_reset_tokens")) {
             db.update("DELETE FROM "+table+" WHERE user_id IN (SELECT id FROM users WHERE email=?)",address);

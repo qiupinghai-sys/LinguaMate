@@ -110,7 +110,7 @@ async function submit(){
         <h1>{{headings[page]}}</h1>
         <p v-if="login">登录后继续你的日语练习。</p>
         <p v-if="register">注册后，请通过邮件验证你的邮箱。</p>
-        <p v-if="verify&&!done">{{token?'点击下方按钮验证邮箱。':'请在邮件中打开验证链接，或重新发送邮件。'}}</p>
+        <p v-if="verify&&!done">{{token?'点击下方按钮验证邮箱。':'请打开最新的验证链接。重新发送后，旧链接会失效。'}}</p>
         <p v-if="forgot">输入账号邮箱，申请有效期为 30 分钟的重置链接。</p>
       </div>
       <p v-if="error" class="issue" role="alert">{{error}}</p>

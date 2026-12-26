@@ -23,9 +23,11 @@ Set-Location backend
 
 ## 账号邮件
 
-开发环境默认在启动后端的工作目录下写入 .local/mail，每封邮件是一个随机命名的 UTF-8 文本文件。该目录含一次性链接，请勿共享或提交。用前端实际地址设置 APP_MAIL_ORIGIN（默认 http://localhost:5173）。邮件链接将令牌放在 URL 片段，页面提交时才传给后端。
+dev 默认使用自动模式。无 RESEND_API_KEY 时写入后端工作目录下的 .local/mail，不会发到真实邮箱。配置密钥后重启后端，注册验证和重置会使用 Resend，不再写入本地文件。强制本地测试可设置 APP_MAIL_MODE=local。不要共享或提交邮件文件和密钥。
 
-生产配置使用 Resend，需要 APP_ORIGIN（HTTPS 前端地址）、MAIL_FROM（已验证发件人）和 RESEND_API_KEY。开发环境可通过 APP_MAIL_MODE=resend 和 APP_MAIL_ORIGIN 切换。不要把密钥写进 Git。适配器测试仅使用本地 HTTP 模拟服务。
+在 backend/.env.dev 中保留数据库配置，追加 RESEND_API_KEY 和 APP_MAIL_ORIGIN 两项。前者使用 Sending access 密钥，后者填实际前端地址（默认 http://localhost:5173，当前开发预览为 http://127.0.0.1:5179）。默认测试发件人 onboarding@resend.dev 仅限发送到 Resend 账号邮箱。测试链接需在启动前端的电脑上打开。切换到真实域名后配置 MAIL_FROM，关闭账号邮件的点击跟踪，避免一次性链接被改写。
+
+生产配置使用 Resend，需要 APP_ORIGIN（HTTPS 前端地址）、MAIL_FROM（已验证域名的发件地址）和 RESEND_API_KEY。适配器测试仅使用本地 HTTP 模拟服务。收到服务商邮件 ID 表示请求已受理，实际投递结果请查看 Resend 控制台。
 
 ## B 阶段账号功能
 
