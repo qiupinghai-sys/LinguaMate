@@ -40,4 +40,4 @@ jobs:
           TEST_DB_URL: jdbc:mysql://127.0.0.1:${{ job.services.mysql.ports[3306] }}/linguamate_test?allowPublicKeyRetrieval=true
           TEST_DB_USER: lmtest
           TEST_DB_PASSWORD: local-ci-only
-        run: sh mvnw -B -ntp verify
+        run: sh ./mvnw -B -ntp verify

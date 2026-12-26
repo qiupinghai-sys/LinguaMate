@@ -25,4 +25,4 @@ Set-Location backend
 
 开发模式访问 /preview 查看导航和连接状态。该页面不请求个人数据，不代表已登录。正式构建不注册预览路由。认证及业务界面在 B 阶段起逐步接入。资源 ID 在 Java DTO 中用 Long，分页统计用基本类型 long。
 
-GitHub Actions 的 Verify 工作流使用临时 MySQL 服务、npm ci 和 Maven Wrapper。连接远端后需要在 main 规则中把 verify 设为必需状态检查，并用失败的测试分支确认不能合并。当前尚未配置远端。
+GitHub Actions 的 Verify 工作流使用临时 MySQL 服务、npm ci 和 Maven Wrapper。Linux 下在 backend 目录执行 `sh ./mvnw -B -ntp verify`，保留路径前缀以便 Wrapper 定位配置。main 需要把 verify 设为必需状态检查，并用失败的测试分支确认不能合并。
