@@ -1,1 +1,1 @@
-<template><RouterView /></template>
+<template><RouterView :key="$route.path" /></template>

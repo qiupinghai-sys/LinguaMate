@@ -1,9 +1,23 @@
 <script setup lang="ts">
 import {computed, ref, onMounted} from 'vue'
-import {useRoute} from 'vue-router'
-import {api} from './api'
+import {useRoute,useRouter} from 'vue-router'
+import {api,useSession} from './api'
 
-const dev = import.meta.env.DEV
+const router = useRouter()
+const session = useSession()
+const leaving = ref(false)
+const failed = ref(false)
+async function logout(){
+  leaving.value=true
+  failed.value=false
+  try {
+    await api.post('/auth/logout')
+    session.clear()
+    sessionStorage.removeItem('verifyAddress')
+    await router.replace('/login')
+  } catch { failed.value=true }
+  finally { leaving.value=false }
+}
 const route = useRoute()
 const nav = [
   ['dashboard','学习首页','首页','M3 10 12 3l9 7v11H3z M9 21v-7h6v7'],
@@ -16,8 +30,6 @@ const current = computed(()=>{
   const key = route.meta.preview ? route.query.tab : route.path.split('/')[1]
   return nav.find(([slug])=>slug===key) ?? nav[0]
 })
-const authTitle:Record<string,string> = {'/login':'登录','/register':'注册','/verify-email':'邮箱验证',
-  '/forgot-password':'忘记密码','/reset-password':'重置密码'}
 const state = ref<'loading'|'error'|'empty'>('loading')
 async function check(){
   state.value='loading'
@@ -36,7 +48,7 @@ onMounted(check)
       <nav aria-label="学习导航">
         <RouterLink v-for="[slug,title,label,path] in nav" :key="slug"
           :to="route.meta.preview ? '/preview?tab='+slug : '/'+slug"
-          :class="{selected:current[0]===slug && !authTitle[route.path]}">
+          :class="{selected:current[0]===slug}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path"/></svg>
           <span class="desktop">{{title}}</span><span class="mobile">{{label}}</span>
         </RouterLink>
@@ -45,9 +57,11 @@ onMounted(check)
     </aside>
     <main>
       <header>
-        <h1>{{authTitle[route.path] || (route.path==='/settings'?'个人设置':current[1])}}</h1>
-        <span role="status" :class="state">{{state==='empty'?'● 服务已连接':state==='loading'?'正在连接…':'服务未连接'}}</span>
+        <h1>{{route.path==='/settings'?'个人设置':current[1]}}</h1>
+        <span v-if="route.meta.preview" role="status" :class="state">{{state==='empty'?'● 服务已连接':state==='loading'?'正在连接…':'服务未连接'}}</span>
+        <button v-else :disabled="leaving" @click="logout">退出登录</button>
       </header>
+      <p v-if="failed" class="error" role="alert">退出失败，请重试。</p>
       <div class="hero">
         <div class="sun"></div>
         <svg viewBox="0 0 400 200" aria-hidden="true" class="fuji">
@@ -67,10 +81,6 @@ onMounted(check)
         <template v-else-if="state==='error'">
           <h3>暂时无法连接学习服务</h3><p>请检查后端是否已启动。</p>
           <button @click="check">重新连接</button>
-        </template>
-        <template v-else-if="authTitle[route.path]">
-          <h3>{{authTitle[route.path]}}功能尚未开放</h3><p>账号服务将在 B 阶段接入。</p>
-          <RouterLink v-if="dev" to="/preview">返回开发预览</RouterLink>
         </template>
         <template v-else>
           <h3>{{current[0]==='dashboard'?'还没有学习记录':'暂无'+current[1]+'内容'}}</h3>

@@ -27,8 +27,14 @@ Set-Location backend
 
 生产配置使用 Resend，需要 APP_ORIGIN（HTTPS 前端地址）、MAIL_FROM（已验证发件人）和 RESEND_API_KEY。开发环境可通过 APP_MAIL_MODE=resend 和 APP_MAIL_ORIGIN 切换。不要把密钥写进 Git。适配器测试仅使用本地 HTTP 模拟服务。
 
-## A 阶段交付范围
+## B 阶段账号功能
 
-开发模式访问 /preview 查看导航和连接状态。该页面不请求个人数据，不代表已登录。正式构建不注册预览路由。认证及业务界面在 B 阶段起逐步接入。资源 ID 在 Java DTO 中用 Long，分页统计用基本类型 long。
+注册入口 /register，登录入口 /login，找回密码 /forgot-password。使用 dev 本地收件箱时，在后端工作目录的 .local/mail 中按时间查找最新文本文件，复制完整链接到浏览器。注册验证有效期 24 小时，密码重置有效期 30 分钟。重发后旧链接失效。禁止把本地收件箱作为静态资源发布。
+
+启动时 Flyway V2 新增 users.session_version。修改密码会递增版本，其他设备的旧会话在下次请求时失效。密码使用 Spring Security PBKDF2 编码，邮件令牌以 SHA-256 摘要入库。单实例限流和重置邮件队列保存在内存中，重启后可能需要重新申请邮件。会话使用 HttpOnly Cookie，写请求先获取 /api/v1/auth/csrf 并设置 X-CSRF-Token。
+
+## 学习页面框架
+
+开发模式访问 /preview 查看导航和连接状态。该页面不请求个人数据，不代表已登录。正式构建不注册预览路由。登录后的学习栏目暂为框架。资源 ID 在 Java DTO 中用 Long，分页统计用基本类型 long。
 
 GitHub Actions 的 Verify 工作流使用临时 MySQL 服务、npm ci 和 Maven Wrapper。Linux 下在 backend 目录执行 `sh ./mvnw -B -ntp verify`，保留路径前缀以便 Wrapper 定位配置。main 已启用分支保护，管理员也须通过 GitHub Actions 的 verify 检查。请推送工作分支，保持与 main 同步，待检查通过后合并。禁止强推和删除 main。

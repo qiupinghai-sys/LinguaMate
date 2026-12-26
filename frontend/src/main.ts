@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import Shell from './Shell.vue'
+import AuthPage from './AuthPage.vue'
 import {api, useSession} from './api'
 import './style.css'
 
@@ -17,8 +18,8 @@ const learning = ['dashboard','courses','courses/:courseId','courses/:courseId/p
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    {path:'/',redirect:import.meta.env.DEV?'/preview':'/dashboard'},
-    ...auth.map(name=>({path:'/'+name,component:Shell,meta:{public:true}})),
+    {path:'/',redirect:'/dashboard'},
+    ...auth.map(name=>({path:'/'+name,component:AuthPage,meta:{public:true}})),
     ...learning.map(name=>({path:'/'+name,component:Shell})),
     ...(import.meta.env.DEV?[{path:'/preview',component:Shell,meta:{public:true,preview:true}}]:[]),
     {path:'/:pathMatch(.*)*',redirect:'/'}
