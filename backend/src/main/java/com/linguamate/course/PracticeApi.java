@@ -27,7 +27,7 @@ public class PracticeApi {
         this.json=json;
     }
 
-    record Answer(@NotNull @Positive Long questionId,@NotBlank String answer) {}
+    record Answer(@NotNull @Positive Long questionId,@NotBlank String answer,String replaces) {}
 
     @PostMapping("/practice-sessions/{sessionId}/answers")
     @Transactional
@@ -43,18 +43,31 @@ public class PracticeApi {
             if(prior.getFirst()!=row.id() || !body.answer.equals(a.answer)) throw new ApiFailure(IDEMPOTENCY_CONFLICT);
             return response(a);
         }
-        if(!a.status.equals("UNANSWERED")) throw new ApiFailure(ALREADY_SUBMITTED);
+        if(!db.queryForList("SELECT 1 FROM exercise_answer_history WHERE user_id=? AND request_id=?",user.id(),key).isEmpty())
+            throw new ApiFailure(IDEMPOTENCY_CONFLICT);
+        boolean redo=a.status.equals("FAILED") || (a.status.equals("GRADED") &&
+            (!a.feedback.path("correct").asBoolean(true) || !a.feedback.path("natural").asBoolean(true)));
+        if(!Objects.equals(body.replaces,a.requestId) || (!redo && !a.status.equals("UNANSWERED")))
+            throw new ApiFailure(ALREADY_SUBMITTED);
         int length=body.answer.codePointCount(0,body.answer.length());
         if(length>(a.question.kind.equals("BLANK")?100:300) ||
             (a.question.kind.equals("SINGLE") && a.question.options.stream().noneMatch(o->o.id().equals(body.answer))))
             throw new ApiFailure(VALIDATION_ERROR);
-        grading.checkQuota(user.id(),row.snapshot(),body.answer);
+
+        if(redo) {
+            db.update("""
+                INSERT INTO exercise_answer_history(attempt_id,user_id,request_id,answer_text,feedback,submitted_at)
+                SELECT id,user_id,request_id,answer_text,feedback,submitted_at FROM exercise_attempts WHERE id=?
+                """,row.id());
+            db.update("UPDATE exercise_sessions SET status='IN_PROGRESS',completed_at=NULL WHERE id=?",sessionId);
+        }
         db.update("""
-            UPDATE exercise_attempts SET answer_text=?,request_id=?,status='PENDING',submitted_at=NOW(3)
-            WHERE id=? AND status='UNANSWERED'
-            """,body.answer,key,row.id());
+            UPDATE exercise_attempts SET answer_text=?,request_id=?,status='PENDING',submitted_at=NOW(3),
+                feedback=NULL,graded_at=NULL WHERE id=? AND status=?
+            """,body.answer,key,row.id(),a.status);
         db.update("UPDATE exercise_sessions SET updated_at=NOW(3) WHERE id=?",sessionId);
-        if(row.snapshot().path("gradingMode").asText().equals("RULE"))
+        if(a.question.kind.equals("SENTENCE")) grading.sentence(row,body.answer);
+        else if(row.snapshot().path("gradingMode").asText().equals("RULE"))
             grading.rule(row,body.answer);
         return response(find(user,sessionId,body.questionId));
     }
@@ -73,6 +86,17 @@ public class PracticeApi {
         return response(find(user,sessionId,questionId));
     }
 
+    @PostMapping("/practice-sessions/{sessionId}/questions/{questionId}/advice")
+    public JsonNode advice(@AuthenticationPrincipal Profile user,@PathVariable Long sessionId,
+                           @PathVariable Long questionId,@RequestParam String requestId) {
+        var a=find(user,sessionId,questionId);
+        if(!a.status.equals("GRADED") || !a.question.kind.equals("SENTENCE") || !requestId.equals(a.requestId))
+            throw new ApiFailure(INVALID_STATE);
+        var row=grading.row(user.id(),sessionId,questionId);
+        if(!a.answer.equals(row.answer())) throw new ApiFailure(INVALID_STATE);
+        return grading.advice(row);
+    }
+
     private Attempt find(Profile user,Long sessionId,Long question) {
         return get(user,sessionId).attempts.stream().filter(a->a.question.id.equals(question))
             .findFirst().orElseThrow(()->new ApiFailure(RESOURCE_NOT_FOUND));
@@ -86,8 +110,8 @@ public class PracticeApi {
     record Brief(Long id,Long courseId,Long versionId,String title,String status,int gradedCount,int questionCount,Instant updatedAt) {}
     record Question(Long id,int position,String kind,String prompt,List<LessonBook.Option> options) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Attempt(Question question,String status,String answer,JsonNode feedback,Instant submittedAt) {}
-    record Practice(Brief session,List<Attempt> attempts,String courseStatus) {}
+    record Attempt(Question question,String status,String answer,JsonNode feedback,Instant submittedAt,String requestId) {}
+    record Practice(Brief session,List<Attempt> attempts,String courseStatus,boolean aiAvailable) {}
 
     JsonNode parse(String raw) {
         try {return json.readTree(raw);}
@@ -149,7 +173,8 @@ public class PracticeApi {
             var submitted=r.getTimestamp("submitted_at");
             var status=r.getString("status");
             return new Attempt(question,status,r.getString("answer_text"),
-                status.equals("GRADED")?parse(r.getString("feedback")):null,submitted==null?null:submitted.toInstant());
+                status.equals("GRADED")?parse(r.getString("feedback")):null,submitted==null?null:submitted.toInstant(),
+                r.getString("request_id"));
         },sessionId,user.id());
         int graded=(int)attempts.stream().filter(a->a.status.equals("GRADED")).count();
         return db.query("""
@@ -159,7 +184,7 @@ public class PracticeApi {
             WHERE s.id=? AND s.user_id=?
             """,(r,i)->new Practice(new Brief(sessionId,r.getLong("course_id"),r.getLong("version_id"),
                 r.getString("title"),r.getString("status"),graded,r.getInt("question_count"),
-                r.getTimestamp("updated_at").toInstant()),attempts,r.getString("progress")),sessionId,user.id())
+                r.getTimestamp("updated_at").toInstant()),attempts,r.getString("progress"),grading.available()),sessionId,user.id())
             .stream().findFirst().orElseThrow(()->new ApiFailure(RESOURCE_NOT_FOUND));
     }
 }

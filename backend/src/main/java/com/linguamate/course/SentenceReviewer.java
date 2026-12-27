@@ -57,11 +57,6 @@ class ApiReviewer implements SentenceReviewer {
 
     @Override public ObjectNode review(JsonNode q,String answer) {
         String reference=q.required("answers").required(0).asText();
-        for(var accepted:q.path("answers")) {
-            if(accepted.asText().equals(answer.strip()))
-                return mapper.createObjectNode().put("mode","REFERENCE_MATCH").put("correct",true)
-                    .put("reference",reference).put("explanation",q.path("rubric").asText());
-        }
         if(!configured()) throw new IllegalStateException("Missing AI_API_KEY");
         var input=mapper.createObjectNode().put("prompt",q.path("prompt").asText()).put("rubric",q.path("rubric").asText())
             .put("reference",reference).put("answer",answer);

@@ -4,6 +4,7 @@ import {useRoute,useRouter} from 'vue-router'
 import {api} from './api'
 import {openPractice} from './practice'
 import Scene from './Scene.vue'
+import Speaking from './Speaking.vue'
 
 const labels = {NOT_STARTED:'未开始',IN_PROGRESS:'学习中',COMPLETED:'已完成'}
 type Course = {id:string,versionId:string,title:string,category:string,level:string,summary:string,status:keyof typeof labels}
@@ -127,6 +128,7 @@ watch(()=>route.fullPath,()=>{if(route.path===(id?'/courses/'+id:'/courses'))voi
         <div v-for="(ex,index) in detail.examples" :key="index" class="example">
           <div lang="ja">{{ex.japanese}}</div>{{ex.chinese}}
         </div>
+        <Speaking :key="detail.course.versionId" :examples="detail.examples.slice(0,2)"/>
         <h3>使用场景</h3><p>{{detail.usage}}</p>
         <div class="tip"><h3>容易出错的地方</h3>{{detail.commonErrors}}</div>
         <template v-if="detail.comparison"><h3>相似表达</h3><p>{{detail.comparison}}</p></template>

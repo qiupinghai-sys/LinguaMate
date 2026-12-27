@@ -80,7 +80,6 @@ class PracticeTest {
         send(url+"/complete","early",body).andExpect(jsonPath("$.code").value("INVALID_STATE"));
         String[] values={"A","C","行きたい","たい","ラーメンが食べたいです。"};
         for(int i=0;i<5;i++) answer(i,values[i],"question-"+i).andExpect(status().is2xxSuccessful());
-        send(url+"/complete","pending",body).andExpect(jsonPath("$.code").value("INVALID_STATE"));
         worker.poll();
         mvc.perform(get(practice).session(s)).andExpect(jsonPath("$.session.status").value("COMPLETED"))
             .andExpect(jsonPath("$.session.gradedCount").value(5));
@@ -158,6 +157,26 @@ class PracticeTest {
         mvc.perform(get("/api/v1/conversations/"+id).session(s)).andExpect(jsonPath("$.messages").isArray());
         mvc.perform(get("/api/v1/conversations/"+id).session(login("outsider@example.invalid"))).andExpect(status().isNotFound());
     }
+    @Test void redo() throws Exception {
+        prepare();
+        answer(0,"A","first").andExpect(status().isOk());
+        String body="{\"questionId\":\""+ids.get(0)+"\",\"answer\":\"B\",\"replaces\":\"first\"}";
+        for(int i=0;i<2;i++) send(practice+"/answers","second",body)
+            .andExpect(status().isOk()).andExpect(jsonPath("$.feedback.correct").value(true));
+        answer(4,"ラーメンを飲みたいです","failed").andExpect(jsonPath("$.feedback.correct").value(false));
+        db.update("UPDATE exercise_attempts SET status='FAILED' WHERE exercise_id=?",ids.get(4));
+        send(practice+"/answers","fixed","{\"questionId\":\""+ids.get(4)+"\",\"answer\":\"new\",\"replaces\":\"failed\"}")
+            .andExpect(status().isOk()).andExpect(jsonPath("$.answer").value("new"));
+    }
+    @Test void sentenceRedoWithoutAI() throws Exception {
+        prepare();
+        answer(4,"ラーメンを飲みたいです","drink").andExpect(status().isOk())
+            .andExpect(jsonPath("$.feedback.correct").value(false));
+        send(practice+"/answers","eat","{\"questionId\":\""+ids.get(4)+"\",\"answer\":\"ラーメンを食べたいです\",\"replaces\":\"drink\"}")
+            .andExpect(status().isOk()).andExpect(jsonPath("$.feedback.correct").value(true))
+            .andExpect(jsonPath("$.feedback.mode").value("LOCAL"));
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM ai_usage_logs WHERE user_id=(SELECT id FROM users WHERE email='practice@example.invalid')",Integer.class)).isZero();
+    }
     @Test void grade() throws Exception {
         prepare();
         answer(0,"D","bad").andExpect(status().isBadRequest());
@@ -168,11 +187,9 @@ class PracticeTest {
         answer(0,"B","different").andExpect(jsonPath("$.code").value("ALREADY_SUBMITTED"));
         answer(2,"x".repeat(101),"long").andExpect(status().isBadRequest());
         answer(2,"行きたい","blank").andExpect(jsonPath("$.feedback.correct").value(true));
-        answer(4,"ラーメンを食べたいです。","open").andExpect(status().isAccepted())
-            .andExpect(jsonPath("$.feedback").doesNotExist());
-        db.update("UPDATE exercise_attempts SET status='FAILED' WHERE exercise_id=?",ids.get(4));
-        send(practice+"/questions/"+ids.get(4)+"/retry","retry","").andExpect(status().isAccepted())
-            .andExpect(jsonPath("$.answer").value("ラーメンを食べたいです。"));
+        answer(4,"ラーメンを食べたいです","open").andExpect(status().isOk())
+            .andExpect(jsonPath("$.feedback.mode").value("LOCAL"))
+            .andExpect(jsonPath("$.feedback.correct").value(true));
     }
     @Test void resume() throws Exception {
         String id=begin();

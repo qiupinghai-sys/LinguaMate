@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-import java.util.*;
+import com.linguamate.common.ApiFailure;
 
 @Service
 class Grading {
@@ -48,45 +48,48 @@ class Grading {
 
     private static final java.time.ZoneId ZONE=java.time.ZoneId.of("Asia/Tokyo");
 
-    void checkQuota(long user,JsonNode q,String answer) {
-        if(!reviewer.configured() || !q.path("gradingMode").asText().equals("AI")) return;
-        for(var sample:q.path("answers")) if(sample.asText().equals(answer.strip())) return;
-        var today=java.time.LocalDate.now(ZONE);
-        int n=db.queryForObject("""
-            SELECT COUNT(*) FROM exercise_attempts
-            WHERE user_id=? AND submitted_at>=? AND submitted_at<?
-              AND question_snapshot->>'$.gradingMode'='AI'
-            """,Integer.class,user,today.atStartOfDay(ZONE).toInstant(),today.plusDays(1).atStartOfDay(ZONE).toInstant());
-        if(n>=20) throw new com.linguamate.common.ApiFailure(
-            com.linguamate.common.ApiFailure.Code.QUOTA_EXCEEDED,today.plusDays(1).atStartOfDay(ZONE).toInstant());
+    boolean available() { return reviewer.configured(); }
+
+    void sentence(Row row,String answer) {
+        save(row,SentenceRules.grade(row.snapshot,answer));
     }
 
+    // Resume pending submissions from older clients without sending them to a provider.
     void review(long user,long session,long question) {
-        var r=row(user,session,question);
-        if(!r.status.equals("PENDING")) return;
-        boolean remote=reviewer.configured();
-        for(var sample:r.snapshot.path("answers")) if(sample.asText().equals(r.answer.strip())) remote=false;
-        String task="grade-"+r.id;
-        if(remote) db.update("""
-            INSERT INTO ai_usage_logs(user_id,request_id,attempt_no,feature,provider,model_name,prompt_version,status)
-            SELECT ?,?,COALESCE(MAX(attempt_no),0)+1,'GRADE',?,?,'grade-v1','PENDING'
-            FROM ai_usage_logs WHERE request_id=?
-            """,user,task,reviewer.provider,reviewer.model,task);
-        long start=System.nanoTime();
-        ObjectNode result;
-        try {
-            result=reviewer.review(r.snapshot,r.answer);
-            if(remote) finishLog(task,"SUCCESS",start,result.remove("_usage"));
-        }
-        catch(RuntimeException unavailable) {
-            if(remote) finishLog(task,"FAILED",start,null);
-            db.update("UPDATE exercise_attempts SET status='FAILED' WHERE id=? AND status='PENDING'",r.id);
-            return;
-        }
         tx.executeWithoutResult(t->{
             db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE",Long.class,user);
-            save(r,result);
+            var r=row(user,session,question);
+            if(!r.status.equals("PENDING")) return;
+            if(r.snapshot.path("kind").asText().equals("SENTENCE")) sentence(r,r.answer);
+            else rule(r,r.answer);
         });
+    }
+
+    ObjectNode advice(Row r) {
+        if(!available()) throw new ApiFailure(ApiFailure.Code.SERVICE_UNAVAILABLE);
+        String task="advice-"+java.util.UUID.randomUUID();
+        tx.executeWithoutResult(t->{
+            db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE",Long.class,r.user);
+            var today=java.time.LocalDate.now(ZONE);
+            int n=db.queryForObject("""
+                SELECT COUNT(*) FROM ai_usage_logs WHERE user_id=? AND feature='GRADE'
+                AND created_at>=? AND created_at<?
+                """,Integer.class,r.user,today.atStartOfDay(ZONE).toInstant(),today.plusDays(1).atStartOfDay(ZONE).toInstant());
+            if(n>=20) throw new ApiFailure(ApiFailure.Code.QUOTA_EXCEEDED,today.plusDays(1).atStartOfDay(ZONE).toInstant());
+            db.update("""
+                INSERT INTO ai_usage_logs(user_id,request_id,attempt_no,feature,provider,model_name,prompt_version,status)
+                VALUES (?,?,1,'GRADE',?,?,'grade-v1','PENDING')
+                """,r.user,task,reviewer.provider,reviewer.model);
+        });
+        long start=System.nanoTime();
+        try {
+            var result=reviewer.review(r.snapshot,r.answer);
+            finishLog(task,"SUCCESS",start,result.remove("_usage"));
+            return result;
+        } catch(RuntimeException unavailable) {
+            finishLog(task,"FAILED",start,null);
+            throw new ApiFailure(ApiFailure.Code.SERVICE_UNAVAILABLE);
+        }
     }
 
     private void finishLog(String task,String status,long start,JsonNode usage) {
@@ -107,7 +110,8 @@ class Grading {
         if(feedback.path("correct").isBoolean() && (!feedback.path("correct").asBoolean() || !feedback.path("natural").asBoolean(true))) {
             db.update("""
                 INSERT INTO error_records(user_id,attempt_id,version_id,error_no,kind,original_text,corrected_text,explanation,occurred_at)
-                SELECT user_id,id,version_id,1,?,answer_text,?,?,submitted_at FROM exercise_attempts WHERE id=?
+                SELECT user_id,id,version_id,1+(SELECT COUNT(*) FROM exercise_answer_history WHERE attempt_id=a.id),
+                    ?,answer_text,?,?,submitted_at FROM exercise_attempts a WHERE id=?
                 """,feedback.path("correct").asBoolean()?"UNNATURAL":"GRAMMAR",
                 feedback.path("correction").asText(feedback.path("reference").asText()),feedback.path("explanation").asText(),r.id);
         }
