@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Component
 @EnableScheduling
 @ConditionalOnWebApplication
-class ReviewWorker {
+public class ReviewWorker {
     private final JdbcTemplate db;
     private final Grading grading;
     ReviewWorker(JdbcTemplate db,Grading grading) {
@@ -17,7 +17,7 @@ class ReviewWorker {
     }
 
     @Scheduled(fixedDelay=1000)
-    void poll() {
+    public void poll() {
         var rows=db.query("""
             SELECT user_id,session_id,exercise_id FROM exercise_attempts
             WHERE status='PENDING' ORDER BY updated_at,id LIMIT 10

@@ -72,6 +72,26 @@ class PracticeTest {
     org.springframework.test.web.servlet.ResultActions answer(int i,String text,String key) throws Exception {
         return send(practice+"/answers",key,"{\"questionId\":\""+ids.get(i)+"\",\"answer\":\""+text+"\"}");
     }
+    @Autowired com.linguamate.course.ReviewWorker worker;
+    @Test void completion() throws Exception {
+        prepare();
+        String id=practice.substring(practice.lastIndexOf('/')+1);
+        String body="{\"sessionId\":\""+id+"\"}";
+        send(url+"/complete","early",body).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+        String[] values={"A","C","行きたい","たい","ラーメンが食べたいです。"};
+        for(int i=0;i<5;i++) answer(i,values[i],"question-"+i).andExpect(status().is2xxSuccessful());
+        send(url+"/complete","pending",body).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+        worker.poll();
+        mvc.perform(get(practice).session(s)).andExpect(jsonPath("$.session.status").value("COMPLETED"))
+            .andExpect(jsonPath("$.session.gradedCount").value(5));
+        var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+        String completed=mapper.readTree(send(url+"/complete","ok",body).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString()).required("completedAt").asText();
+        start("again").andExpect(status().isCreated()).andExpect(jsonPath("$.session.gradedCount").value(0))
+            .andExpect(jsonPath("$.courseStatus").value("COMPLETED"));
+        send(url+"/complete","again",body).andExpect(jsonPath("$.completedAt").value(completed));
+        start("first").andExpect(jsonPath("$.session.id").value(id));
+    }
     @Test void grade() throws Exception {
         prepare();
         answer(0,"D","bad").andExpect(status().isBadRequest());

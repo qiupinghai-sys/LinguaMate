@@ -92,6 +92,31 @@ public class CourseApi {
             VALUES(?,?,'IN_PROGRESS',CURRENT_TIMESTAMP(3))
             ON DUPLICATE KEY UPDATE last_studied_at=GREATEST(last_studied_at,CURRENT_TIMESTAMP(3))
             """,user.id(),courseId);
+        return progress(user,courseId);
+    }
+
+    record Complete(@NotNull @Positive Long sessionId) {}
+
+    @PostMapping("/{courseId}/complete")
+    @Transactional
+    public Progress complete(@AuthenticationPrincipal Profile user,@PathVariable Long courseId,
+                             @Valid @RequestBody Complete body) {
+        var sessions=db.queryForList("""
+            SELECT s.status FROM exercise_sessions s JOIN course_versions v ON s.version_id=v.id
+            WHERE s.id=? AND s.user_id=? AND v.course_id=? FOR SHARE
+            """,String.class,body.sessionId,user.id(),courseId);
+        if(sessions.isEmpty()) throw new ApiFailure(ApiFailure.Code.RESOURCE_NOT_FOUND);
+        if(!sessions.getFirst().equals("COMPLETED")) throw new ApiFailure(ApiFailure.Code.INVALID_STATE);
+        db.update("""
+            INSERT INTO learning_records(user_id,course_id,status,last_studied_at,completed_at)
+            VALUES(?,?,'COMPLETED',NOW(3),NOW(3))
+            ON DUPLICATE KEY UPDATE status='COMPLETED',completed_at=COALESCE(completed_at,NOW(3)),
+                last_studied_at=GREATEST(last_studied_at,NOW(3))
+            """,user.id(),courseId);
+        return progress(user,courseId);
+    }
+
+    private Progress progress(Profile user,Long courseId) {
         return db.queryForObject("SELECT * FROM learning_records WHERE user_id=? AND course_id=?",(r,i)->{
             var completed=r.getTimestamp("completed_at");
             return new Progress(courseId,r.getString("status"),r.getTimestamp("last_studied_at").toInstant(),
