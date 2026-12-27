@@ -62,7 +62,7 @@
 | 27 | 13 | 锁定消息并排队总结 | `POST /conversations/{conversationId}/finish` | ★ | 200/202 Chat |
 | 28 | 14 | 重试失败的总结 | `POST /conversations/{conversationId}/review-retry` | — | 200/202 Chat |
 | 29 | 07,15 | 统计学习进度与续学入口 | `GET /me/progress` | — | 200 Overview |
-| 30 | 07,15 | 按时间查询最近活动 | `GET /me/activities` | ?page ?size ?type | 200 ActivityPage |
+| 30 | 07,15 | 按时间查询最近活动 | `GET /me/activities` | ?page ?size ?type ?status | 200 ActivityPage |
 | 31 | 15 | 历次练习 | `GET /me/practice-sessions` | ?page ?size ?status ?courseId | 200 PracticeBriefPage |
 | 32 | 15 | 历次对话 | `GET /me/conversations` | ?page ?size ?status | 200 ChatBriefPage |
 | 34 | 07,18 | 查询本人复习计划 | `GET /me/reviews` | — | 200 ReviewQueue |
@@ -99,7 +99,7 @@
 ### 3.5 学习记录 · FR-016～018
 
 - startedCount 包含学习中与已完成的不同课程。P07 优先使用 resumeSessionId，否则用 resumeCourseId。无历史时计数为 0，省略时间和续学 ID。
-- P15 课程明细使用 GET /courses 的 status 过滤。Activity.resourceId 根据 type 对应课程、轮次或会话 ID，status 沿用对应资源枚举。活动从业务记录汇总，每个资源展示最近状态。
+- P15 课程明细使用 GET /me/activities 的 type=COURSE 和可选 status（IN_PROGRESS、COMPLETED）按最近学习时间过滤。Activity.resourceId 根据 type 对应课程、轮次或会话 ID，status 沿用对应资源枚举。活动从业务记录汇总，每个资源展示最近状态。
 - P16 的 source 取 PRACTICE 或 CONVERSATION。Mistake 必须且只能提供一组定位字段，即 sessionId + questionId 或 conversationId + messageId。courseId 独立可选。先查对应资源，按轮次状态打开 P10 或 P11，已结束会话打开 P13 只读原文。
 
 ## 4. 异步恢复与错误契约

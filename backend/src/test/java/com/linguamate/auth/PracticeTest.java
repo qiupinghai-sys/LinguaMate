@@ -99,6 +99,34 @@ class PracticeTest {
             .andExpect(jsonPath("$.courseStatus").value("COMPLETED"));
         send(url+"/complete","again",body).andExpect(jsonPath("$.completedAt").value(completed));
         start("first").andExpect(jsonPath("$.session.id").value(id));
+        mvc.perform(get("/api/v1/me/progress").session(s)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.completedCount").value(1)).andExpect(jsonPath("$.startedCount").value(1))
+            .andExpect(jsonPath("$.resumeSessionId").isString()).andExpect(jsonPath("$.lastStudiedAt").isString());
+        mvc.perform(get("/api/v1/me/activities").session(s).param("size","1").param("page","2"))
+            .andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get("/api/v1/me/activities").session(s).param("type","COURSE").param("status","COMPLETED"))
+            .andExpect(jsonPath("$.total").value(1));
+        mvc.perform(get("/api/v1/me/practice-sessions").session(s).param("status","COMPLETED"))
+            .andExpect(jsonPath("$.items[0].gradedCount").value(5)).andExpect(jsonPath("$.items[0].id").value(id));
+        var other=login("history@example.invalid");
+        mvc.perform(get("/api/v1/me/progress").session(other)).andExpect(jsonPath("$.startedCount").value(0))
+            .andExpect(jsonPath("$.lastStudiedAt").doesNotExist());
+        mvc.perform(get("/api/v1/me/activities").session(other)).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get("/api/v1/me/activities").session(s).param("type","INVALID")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/me/practice-sessions").session(other)).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test void conversationHistory() throws Exception {
+        db.update("""
+            INSERT INTO conversations(user_id,scenario_id,scenario_snapshot,version_id,jlpt_level,request_id,status)
+            SELECT u.id,c.id,JSON_OBJECT('title','Dinner'),?,'N5','example','ACTIVE'
+            FROM users u JOIN conversation_scenarios c ON c.code='RESTAURANT' WHERE u.email='practice@example.invalid'
+            """,version);
+        Long id=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+        mvc.perform(get("/api/v1/me/conversations").session(s).param("status","ACTIVE"))
+            .andExpect(jsonPath("$.items[0].title").value("Dinner"));
+        mvc.perform(get("/api/v1/conversations/"+id).session(s)).andExpect(jsonPath("$.messages").isArray());
+        mvc.perform(get("/api/v1/conversations/"+id).session(login("outsider@example.invalid"))).andExpect(status().isNotFound());
     }
     @Test void grade() throws Exception {
         prepare();

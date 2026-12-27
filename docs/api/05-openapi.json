@@ -2071,6 +2071,18 @@
               ]
             },
             "required": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IN_PROGRESS",
+                "COMPLETED"
+              ]
+            },
+            "required": false
           }
         ],
         "responses": {
