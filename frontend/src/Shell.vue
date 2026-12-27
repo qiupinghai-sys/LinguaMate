@@ -2,6 +2,7 @@
 import {computed, ref, onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {api,useSession} from './api'
+import Courses from './Courses.vue'
 
 const router = useRouter()
 const session = useSession()
@@ -38,7 +39,8 @@ async function check(){
     state.value=result.data?.status==='UP'?'empty':'error'
   } catch { state.value='error' }
 }
-onMounted(check)
+const showCourses = computed(()=>/^\/courses(?:\/[^/]+)?$/.test(route.path))
+onMounted(()=>{if(!showCourses.value) void check()})
 </script>
 
 <template>
@@ -62,6 +64,8 @@ onMounted(check)
         <button v-else :disabled="leaving" @click="logout">退出登录</button>
       </header>
       <p v-if="failed" class="error" role="alert">退出失败，请重试。</p>
+      <Courses v-if="showCourses"/>
+      <template v-else>
       <div class="hero">
         <div class="sun"></div>
         <svg viewBox="0 0 400 200" aria-hidden="true" class="fuji">
@@ -88,6 +92,7 @@ onMounted(check)
           <RouterLink v-if="route.meta.preview" to="/login">查看登录入口 →</RouterLink>
         </template>
       </section>
+      </template>
     </main>
   </div>
 </template>
