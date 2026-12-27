@@ -25,6 +25,7 @@ class AuthSecurity {
         return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     }
 
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
     @Bean SecurityFilterChain security(HttpSecurity http, Accounts accounts, ObjectMapper json) throws Exception {
         var csrf = new HttpSessionCsrfTokenRepository();
         csrf.setHeaderName("X-CSRF-Token");
