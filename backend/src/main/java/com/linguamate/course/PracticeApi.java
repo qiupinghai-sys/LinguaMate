@@ -48,6 +48,7 @@ public class PracticeApi {
         if(length>(a.question.kind.equals("BLANK")?100:300) ||
             (a.question.kind.equals("SINGLE") && a.question.options.stream().noneMatch(o->o.id().equals(body.answer))))
             throw new ApiFailure(VALIDATION_ERROR);
+        grading.checkQuota(user.id(),row.snapshot(),body.answer);
         db.update("""
             UPDATE exercise_attempts SET answer_text=?,request_id=?,status='PENDING',submitted_at=NOW(3)
             WHERE id=? AND status='UNANSWERED'
