@@ -4,6 +4,8 @@ import {useRoute,useRouter} from 'vue-router'
 import {api,useSession} from './api'
 import Courses from './Courses.vue'
 import SmartReview from './SmartReview.vue'
+import Ledger from './Ledger.vue'
+import Transcript from './Transcript.vue'
 import Practice from './Practice.vue'
 
 const router = useRouter()
@@ -43,8 +45,8 @@ async function check(){
 }
 const showCourses = computed(()=>/^\/courses(?:\/[^/]+)?$/.test(route.path))
 const practiceTitle=computed(()=>route.params.sessionId?(route.path.startsWith('/results/')?'练习结果':'课程练习'):'')
-const reviewing=computed(()=>['/dashboard','/review'].includes(route.path))
-onMounted(()=>{if(!showCourses.value&&!practiceTitle.value&&!reviewing.value) void check()})
+const ledger=computed(()=>['/dashboard','/history','/mistakes'].includes(route.path))
+onMounted(()=>{if(route.meta.preview||route.path==='/settings') void check()})
 </script>
 
 <template>
@@ -68,7 +70,9 @@ onMounted(()=>{if(!showCourses.value&&!practiceTitle.value&&!reviewing.value) vo
         <button v-else :disabled="leaving" @click="logout">退出登录</button>
       </header>
       <p v-if="failed" class="error" role="alert">退出失败，请重试。</p>
-      <SmartReview v-if="reviewing" :compact="route.path==='/dashboard'"/>
+      <Ledger v-if="ledger"/>
+      <Transcript v-else-if="route.params.conversationId"/>
+      <SmartReview v-else-if="route.path==='/review'" :compact="false"/>
       <Practice v-else-if="practiceTitle"/>
       <Courses v-else-if="showCourses"/>
       <template v-else>

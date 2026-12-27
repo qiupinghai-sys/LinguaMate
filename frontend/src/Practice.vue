@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,onMounted,onUnmounted,ref} from 'vue'
+import {computed,onMounted,onUnmounted,ref,nextTick} from 'vue'
 import {onBeforeRouteLeave,useRoute,useRouter} from 'vue-router'
 import Review from './Review.vue'
 import Scene from './Scene.vue'
@@ -43,9 +43,14 @@ async function load(initial=false){
     }
     if(initial){
       const i=data.attempts.findIndex(a=>a.status!=='GRADED')
-      index.value=i<0?data.attempts.length-1:i
+      const target=data.attempts.findIndex(a=>a.question.id===route.query.questionId)
+      index.value=target>=0?target:i<0?data.attempts.length-1:i
     }
     record.value=data
+    if(initial&&results&&route.query.questionId){
+      await nextTick()
+      document.getElementById('question-'+route.query.questionId)?.scrollIntoView({block:'center'})
+    }
     if(current.value?.status==='PENDING')timer=window.setTimeout(()=>void load(),1800)
   }catch {error.value='读取练习失败，请重试。'}
 }
@@ -72,6 +77,13 @@ async function submit(){
 function next(){
   if(!record.value)return
   if(index.value===record.value.attempts.length-1){
+    const missing=record.value.attempts.findIndex(a=>a.status!=='GRADED')
+    if(missing>=0){
+      index.value=missing
+      draft.value=key=sent=''
+      if(current.value?.status==='PENDING')void load()
+      return
+    }
     void router.replace({path:'/results/'+record.value.session.id,query:route.query})
   }else{
     index.value++
@@ -88,7 +100,9 @@ async function finish(again:boolean){
   try{
     if(again){
       restartKey ||= crypto.randomUUID()
-      await openPractice(router,s.courseId,s.versionId,restartKey,route.query)
+      const query={...route.query}
+      delete query.questionId
+      await openPractice(router,s.courseId,s.versionId,restartKey,query)
     }else{
       await api.post('/courses/'+s.courseId+'/complete',{sessionId:s.id})
       record.value.courseStatus='COMPLETED'
@@ -154,7 +168,8 @@ async function finish(again:boolean){
           </div>
         </article>
         <Scene :version="record.session.versionId" :title="record.session.title"/>
-        <details v-for="(a,i) in record.attempts" :key="a.question.id" :open="i===firstError||String(route.query.questionId)===a.question.id">
+        <details v-for="(a,i) in record.attempts" :key="a.question.id" :id="'question-'+a.question.id"
+          :open="route.query.questionId?route.query.questionId===a.question.id:i===firstError">
           <summary>{{i+1}}　{{a.question.prompt}}</summary>
           <p class="answer">你的答案　{{display(a)}}</p>
           <Review v-if="a.feedback" :feedback="a.feedback"/>
