@@ -215,7 +215,7 @@ Idempotency-Key: answer-301-805-a
 | Review | `summary` string，`advice` string，`targetUsed?` boolean，`words` Word[]，`errors` Mistake[]，`suggestions` Suggestion[] |
 | Suggestion | `messageId` ID，`alternative` string，`explanation` string |
 | Chat | `conversation` ChatBrief，`messages` Message[]，`review?` Review |
-| Mistake | `id` ID，`kind` GRAMMAR / UNNATURAL，`original` string，`corrected` string，`explanation` string，`occurredAt` date-time，`courseId?` ID，`sessionId?` ID，`questionId?` ID，`conversationId?` ID，`messageId?` ID |
+| Mistake | `id` ID，`kind` GRAMMAR / UNNATURAL，`original` string，`corrected` string，`explanation` string，`occurredAt` date-time，`courseId?` ID，`courseTitle?` 版本标题，`sessionId?` ID，`questionId?` ID，`conversationId?` ID，`messageId?` ID |
 | Overview | `startedCount` integer，`completedCount` integer，`lastStudiedAt?` date-time，`resumeCourseId?` ID，`resumeSessionId?` ID |
 | Activity | `type` COURSE / PRACTICE / CONVERSATION，`resourceId` ID，`title` string，`status` string，`occurredAt` date-time，`courseId?` ID |
 | Categories | `items` string[] |

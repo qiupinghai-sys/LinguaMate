@@ -116,6 +116,23 @@ class PracticeTest {
         mvc.perform(get("/api/v1/me/practice-sessions").session(other)).andExpect(jsonPath("$.total").value(0));
     }
 
+    @Test void mistakeFilters() throws Exception {
+        prepare();
+        answer(0,"A","wrong").andExpect(status().isOk());
+        answer(1,"C","right").andExpect(status().isOk());
+        String errors="/api/v1/me/errors";
+        var course=url.substring(url.lastIndexOf('/')+1);
+        mvc.perform(get(errors).session(s).param("source","PRACTICE").param("kind","GRAMMAR").param("courseId",course))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+            .andExpect(jsonPath("$.items[0].questionId").value(ids.get(0).toString()))
+            .andExpect(jsonPath("$.items[0].sessionId").isString())
+            .andExpect(jsonPath("$.items[0].messageId").doesNotExist())
+            .andExpect(jsonPath("$.items[0].original").value(org.hamcrest.Matchers.startsWith("A · ")));
+        mvc.perform(get(errors).session(s).param("kind","UNNATURAL")).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get(errors).session(s).param("source","CONVERSATION")).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get(errors).session(s).param("source","OTHER")).andExpect(status().isBadRequest());
+        mvc.perform(get(errors).session(login("no-errors@example.invalid"))).andExpect(jsonPath("$.total").value(0));
+    }
     @Test void conversationHistory() throws Exception {
         db.update("""
             INSERT INTO conversations(user_id,scenario_id,scenario_snapshot,version_id,jlpt_level,request_id,status)
@@ -123,6 +140,19 @@ class PracticeTest {
             FROM users u JOIN conversation_scenarios c ON c.code='RESTAURANT' WHERE u.email='practice@example.invalid'
             """,version);
         Long id=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+        db.update("""
+            INSERT INTO conversation_messages(conversation_id,user_id,seq_no,speaker,body,request_id,status)
+            SELECT id,user_id,1,'USER','original','message','SENT' FROM conversations WHERE id=?
+            """,id);
+        db.update("""
+            INSERT INTO error_records(user_id,message_id,error_no,kind,original_text,corrected_text,explanation,occurred_at)
+            SELECT user_id,id,1,'UNNATURAL',body,'better','context',NOW(3)
+            FROM conversation_messages WHERE conversation_id=?
+            """,id);
+        mvc.perform(get("/api/v1/me/errors").session(s).param("kind","UNNATURAL").param("source","CONVERSATION"))
+            .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.items[0].conversationId").value(id.toString()))
+            .andExpect(jsonPath("$.items[0].courseId").isString()).andExpect(jsonPath("$.items[0].messageId").isString())
+            .andExpect(jsonPath("$.items[0].sessionId").doesNotExist());
         mvc.perform(get("/api/v1/me/conversations").session(s).param("status","ACTIVE"))
             .andExpect(jsonPath("$.items[0].title").value("Dinner"));
         mvc.perform(get("/api/v1/conversations/"+id).session(s)).andExpect(jsonPath("$.messages").isArray());

@@ -68,6 +68,48 @@ public class HistoryApi {
         return page.result(db.query(query+" ORDER BY "+order+" LIMIT :size OFFSET :skip",params,mapper),count);
     }
 
+    enum Source { PRACTICE, CONVERSATION }
+    enum Kind { GRAMMAR, UNNATURAL }
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Mistake(Long id,String kind,String original,String corrected,String explanation,Instant occurredAt,
+                   Long courseId,String courseTitle,Long sessionId,Long questionId,Long conversationId,Long messageId) {}
+
+    @GetMapping("/me/errors")
+    public PageQuery.Result<Mistake> mistakes(@AuthenticationPrincipal Profile user,@Valid @ModelAttribute PageQuery page,
+            @RequestParam(required=false) Source source,@RequestParam(required=false) Kind kind,
+            @RequestParam(required=false) Long courseId) {
+        var args=params(user);
+        String sql="""
+            SELECT e.*,v.course_id,v.title,a.session_id,a.exercise_id,m.conversation_id,
+                a.question_snapshot->'$.options' options_json
+            FROM error_records e
+            LEFT JOIN exercise_attempts a ON a.id=e.attempt_id AND a.user_id=e.user_id
+            LEFT JOIN conversation_messages m ON m.id=e.message_id AND m.user_id=e.user_id
+            LEFT JOIN conversations c ON c.id=m.conversation_id AND c.user_id=e.user_id
+            LEFT JOIN course_versions v ON v.id=COALESCE(a.version_id,c.version_id,e.version_id)
+            WHERE e.user_id=:uid
+            """;
+        if(source!=null) sql+=source==Source.PRACTICE?" AND a.id IS NOT NULL":" AND m.id IS NOT NULL";
+        if(kind!=null) {sql+=" AND e.kind=:kind";args.addValue("kind",kind.name());}
+        if(courseId!=null) {sql+=" AND v.course_id=:course";args.addValue("course",courseId);}
+        return page(page,sql,"e.occurred_at DESC,e.id DESC",args,(r,i)->{
+            String original=r.getString("original_text");
+            String options=r.getString("options_json");
+            if(options!=null) {
+                try {
+                    for(var opt:json.readTree(options)) if(original.equals(opt.path("id").asText())) {
+                        original+=" · "+opt.path("text").asText();
+                        break;
+                    }
+                } catch(java.io.IOException ex) {throw new IllegalStateException(ex);}
+            }
+            return new Mistake(r.getLong("id"),r.getString("kind"),original,r.getString("corrected_text"),
+                r.getString("explanation"),instant(r,"occurred_at"),r.getObject("course_id",Long.class),
+                r.getString("title"),r.getObject("session_id",Long.class),r.getObject("exercise_id",Long.class),
+                r.getObject("conversation_id",Long.class),r.getObject("message_id",Long.class));
+        });
+    }
+
     @GetMapping("/me/progress")
     public Overview progress(@AuthenticationPrincipal Profile user) {
         var args=params(user);
