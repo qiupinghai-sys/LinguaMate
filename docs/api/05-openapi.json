@@ -2567,6 +2567,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "verificationRequired": {
+            "type": "boolean",
+            "description": "注册响应使用。仅在本地开发明确关闭验证时为 false，前端跳转登录。"
+          },
           "message": {
             "type": "string",
             "minLength": 1

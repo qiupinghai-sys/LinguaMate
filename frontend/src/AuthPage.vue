@@ -13,10 +13,15 @@ const headings:Record<string,string>={
   login:'欢迎回来', register:'创建学习账号','forgot-password':'找回密码',
   'verify-email':'验证邮箱','reset-password':'设置新密码'
 }
-const email=ref(verify?sessionStorage.getItem('verifyAddress')??'':'')
+const email=ref(verify?sessionStorage.getItem('verifyAddress')??'':login?sessionStorage.getItem('signupEmail')??'':'')
 const token=ref('')
 const password=ref(''), confirmation=ref(''), show=ref(false)
 const busy=ref(false), error=ref(''), notice=ref(''), done=ref(false)
+if(login){
+  notice.value=sessionStorage.getItem('signupNotice')??''
+  sessionStorage.removeItem('signupEmail')
+  sessionStorage.removeItem('signupNotice')
+}
 const retryAt=ref(0), now=ref(Date.now())
 const remaining=computed(()=>Math.max(0,Math.ceil((retryAt.value-now.value)/1000)))
 let timer:number | undefined
@@ -37,7 +42,7 @@ if(verify&&!token.value){
 }
 const action=computed(()=>verify?(token.value?'verify':'resend'):page)
 const labels:Record<string,string>={
-  login:'登录',register:'注册并发送验证邮件',verify:'确认验证',resend:'重新发送验证邮件',
+  login:'登录',register:'创建账号',verify:'确认验证',resend:'重新发送验证邮件',
   'forgot-password':'发送重置邮件','reset-password':'保存新密码'
 }
 const messages:Record<string,string>={
@@ -69,6 +74,14 @@ async function submit(){
         && router.resolve(next).matched.some(r=>!r.meta.public && !r.redirect)?next:'/dashboard'
       await router.replace(dest)
     } else if(register){
+      if(data.verificationRequired===false){
+        sessionStorage.removeItem('verifyAddress')
+        sessionStorage.removeItem('registrationMessage')
+        sessionStorage.setItem('signupEmail',email.value)
+        sessionStorage.setItem('signupNotice',data.message)
+        await router.replace('/login')
+        return
+      }
       sessionStorage.setItem('verifyAddress',email.value)
       sessionStorage.setItem('registrationMessage',data.message)
       await router.replace('/verify-email')
@@ -112,7 +125,7 @@ async function submit(){
         <small>日本語を、少しずつ。</small>
         <h1>{{headings[page]}}</h1>
         <p v-if="login">登录后继续你的日语练习。</p>
-        <p v-if="register">注册后，请通过邮件验证你的邮箱。</p>
+        <p v-if="register">使用邮箱和密码创建学习账号。</p>
         <p v-if="verify&&!done">{{token?'点击下方按钮验证邮箱。':'请打开最新的验证链接。重新发送后，旧链接会失效。'}}</p>
         <p v-if="forgot">输入账号邮箱，申请有效期为 30 分钟的重置链接。</p>
       </div>

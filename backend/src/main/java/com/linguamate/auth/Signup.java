@@ -14,7 +14,9 @@ import java.util.Base64;
 @Service
 class Signup {
     private final JdbcTemplate db;
-    Signup(JdbcTemplate db) {this.db=db;}
+    private final RegistrationPolicy policy;
+    Signup(JdbcTemplate db, RegistrationPolicy policy) {this.db=db; this.policy=policy;}
+    boolean localAccess() { return policy.allowPending(); }
 
     @Transactional
     public String create(String email, String hash) {
@@ -26,6 +28,7 @@ class Signup {
 
     @Transactional
     public String issue(String email) {
+        if (policy.allowPending()) return null;
         var users=db.queryForList("SELECT id FROM users WHERE email=? AND status='PENDING' FOR UPDATE",Long.class,email);
         if (users.isEmpty()) return null;
         Long user=users.getFirst();

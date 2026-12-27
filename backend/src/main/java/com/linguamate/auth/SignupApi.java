@@ -39,14 +39,15 @@ class SignupApi {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    Map<String,String> register(@Valid @RequestBody Register input,HttpServletRequest req) {
+    Map<String,Object> register(@Valid @RequestBody Register input,HttpServletRequest req) {
         throttle.check("register:"+req.getRemoteAddr(),15);
         validatePassword(input.password());
         String address=Accounts.normalize(input.email());
         String raw=signup.create(address,encoder.encode(input.password()));
         // create() has committed. A mail outage must not roll back the account.
+        if(raw==null) return Map.of("verificationRequired",false,"message","注册成功，当前开发环境可直接登录。");
         boolean sent=mail.trySend(address,raw,false);
-        return Map.of("message",mail.verificationNotice(sent));
+        return Map.of("verificationRequired",true,"message",mail.verificationNotice(sent));
     }
 
     @PostMapping("/verify")
@@ -59,6 +60,7 @@ class SignupApi {
     @PostMapping("/resend")
     Map<String,String> resend(@Valid @RequestBody EmailInput input,HttpServletRequest req) {
         String email=Accounts.normalize(input.email());
+        if (signup.localAccess()) return Map.of("message","当前开发环境无需验证，请直接登录。");
         throttle.check("resend-ip:"+req.getRemoteAddr(),20);
         throttle.check("resend:"+email,3);
         String token=signup.issue(email);

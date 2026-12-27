@@ -16,7 +16,11 @@ class Accounts {
     record Identity(long id, long version) implements java.io.Serializable {}
 
     private final JdbcTemplate db;
-    Accounts(JdbcTemplate db) { this.db = db; }
+    private final RegistrationPolicy policy;
+    Accounts(JdbcTemplate db, RegistrationPolicy policy) {
+        this.db = db;
+        this.policy = policy;
+    }
 
     static String normalize(String email) { return email.strip().toLowerCase(Locale.ROOT); }
 
@@ -31,9 +35,10 @@ class Accounts {
     Optional<Profile> active(Identity key) {
         return db.query("""
             SELECT id,email,display_name,jlpt_level,created_at FROM users
-            WHERE id=? AND session_version=? AND status='ACTIVE' AND verified_at IS NOT NULL
+            WHERE id=? AND session_version=? AND
+              ((status='ACTIVE' AND verified_at IS NOT NULL) OR (status='PENDING' AND ?))
             """, (r,i) -> new Profile(r.getLong("id"), r.getString("email"),
                 r.getString("display_name"), r.getString("jlpt_level"), r.getTimestamp("created_at").toInstant()),
-                key.id(), key.version()).stream().findFirst();
+                key.id(), key.version(), policy.allowPending()).stream().findFirst();
     }
 }

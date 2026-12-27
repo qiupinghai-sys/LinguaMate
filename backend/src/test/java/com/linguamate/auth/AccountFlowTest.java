@@ -17,6 +17,38 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AccountFlowTest extends SessionTest {
     @MockitoBean AccountMail mail;
     @Autowired Signup signup;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean RegistrationPolicy policy;
+
+    @Test void localAccessRequiresExplicitDevLoopback() {
+        var env=new org.springframework.mock.env.MockEnvironment().withProperty("server.address","127.0.0.1");
+        env.setActiveProfiles("dev");
+        assertFalse(new RegistrationPolicy(env).allowPending());
+        env.setProperty("DEV_SKIP_EMAIL_VERIFICATION","true");
+        assertTrue(new RegistrationPolicy(env).allowPending());
+        env.setActiveProfiles("dev","prod");
+        assertFalse(new RegistrationPolicy(env).allowPending());
+        env.setActiveProfiles("dev");
+        env.setProperty("server.address","0.0.0.0");
+        assertFalse(new RegistrationPolicy(env).allowPending());
+    }
+
+    @Test void localRegistrationNeverVerifiesOrSends() throws Exception {
+        doReturn(true).when(policy).allowPending();
+        var browser=new MockHttpSession();
+        send(browser,"register",credentials).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.verificationRequired").value(false));
+        send(browser,"resend",Map.of("email",address)).andExpect(status().isOk());
+        verify(mail,never()).trySend(anyString(),anyString(),anyBoolean());
+        assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM email_verification_tokens WHERE target_email=?",Integer.class,address));
+        assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM users WHERE email=? AND status='PENDING' AND verified_at IS NULL",Integer.class,address));
+        var active=(MockHttpSession)send(browser,"login",credentials).andExpect(status().isOk())
+            .andReturn().getRequest().getSession(false);
+        var me=org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/me");
+        http.perform(me.session(active)).andExpect(status().isOk());
+        doReturn(false).when(policy).allowPending();
+        http.perform(me.session(active)).andExpect(status().isUnauthorized());
+        send(new MockHttpSession(),"login",credentials).andExpect(jsonPath("$.code").value("EMAIL_UNVERIFIED"));
+    }
     final String address=UUID.randomUUID()+"@example.org";
     final Map<String,String> credentials=Map.of("email",address,"password",PASS);
 
