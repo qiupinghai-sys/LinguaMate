@@ -1,0 +1,350 @@
+{
+  "scenes": [
+    {
+      "code": "RESTAURANT",
+      "title": "餐厅点餐",
+      "role": "你是日式餐厅的店员。用简短的 N5 日语询问人数、引导入座、接受点单并确认数量。每次只问一个问题，等顾客回答。"
+    }
+  ],
+  "lessons": [
+    {
+      "code": "n5-tai",
+      "version": 1,
+      "title": "〜たいです",
+      "level": "N5",
+      "category": "愿望",
+      "summary": "说出自己想吃什么、想喝什么。",
+      "connection": "动词ます形去掉「ます」＋たいです",
+      "explanation": "先找出动作，再把「ます」换成「たいです」。例如「飲みます」变成「飲みたいです」。",
+      "usage": "和朋友商量吃什么时用来表达自己的愿望。向店员正式点菜时可以用「〜をください」。",
+      "commonErrors": "不能直接说「食べるたいです」。否定形式是「食べたくないです」。",
+      "comparison": "「水が欲しいです」想要水，「水が飲みたいです」想喝水。后者强调动作。",
+      "scenes": [
+        "RESTAURANT"
+      ],
+      "examples": [
+        {
+          "japanese": "今日は魚が食べたいです。",
+          "chinese": "今天想吃鱼。"
+        },
+        {
+          "japanese": "温かいお茶を飲みたいです。",
+          "chinese": "我想喝热茶。"
+        },
+        {
+          "japanese": "何が食べたいですか。",
+          "chinese": "你想吃什么？"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "想吃寿司，该怎么说？",
+          "options": [
+            {
+              "id": "A",
+              "text": "寿司が食べますたいです。"
+            },
+            {
+              "id": "B",
+              "text": "寿司が食べたいです。"
+            },
+            {
+              "id": "C",
+              "text": "寿司が食べるたいです。"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "选择唯一正确选项。",
+          "explanation": "食べます去掉ます后接たいです。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "选出「想喝」的正确形式。",
+          "options": [
+            {
+              "id": "A",
+              "text": "飲むたいです"
+            },
+            {
+              "id": "B",
+              "text": "飲んたいです"
+            },
+            {
+              "id": "C",
+              "text": "飲みたいです"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "选择唯一正确选项。",
+          "explanation": "飲みます保留飲み。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "用「行きます」表达愿望。あの店に（　）です。",
+          "options": [],
+          "answers": [
+            "行きたい"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "填写括号内的部分。",
+          "explanation": "行き＋たい。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "用平假名补全「想看菜单」。メニューをみ（　）です。",
+          "options": [],
+          "answers": [
+            "たい"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "填写括号内的部分。",
+          "explanation": "み是見る的ます形去掉ます后的部分。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "用「〜たいです」告诉朋友你想吃拉面。",
+          "options": [],
+          "answers": [
+            "ラーメンが食べたいです。"
+          ],
+          "gradingMode": "AI",
+          "rubric": "表达自己想吃拉面，使用食べたいです，が和を均可。",
+          "explanation": "参考表达为「ラーメンが食べたいです。」表达自己想吃拉面，使用食べたいです，が和を均可。"
+        }
+      ]
+    },
+    {
+      "code": "n5-kudasai",
+      "version": 1,
+      "title": "〜をください",
+      "level": "N5",
+      "category": "请求",
+      "summary": "点餐时礼貌地说出需要的东西和数量。",
+      "connection": "名词＋を＋（数量）＋ください",
+      "explanation": "把要的东西放在「を」前。想说明数量时，可以在「ください」前加「一つ」「二つ」等。",
+      "usage": "点菜或向店员要餐具时，先说「すみません」引起注意，再说请求。",
+      "commonErrors": "助词「を」读作 o，书写时不要写成「お」。",
+      "comparison": "「水をください」请求对方给水。「水を飲みたいです」只表达想喝水的愿望。",
+      "scenes": [
+        "RESTAURANT"
+      ],
+      "examples": [
+        {
+          "japanese": "すみません、水をください。",
+          "chinese": "打扰一下，请给我水。"
+        },
+        {
+          "japanese": "カレーを二つください。",
+          "chinese": "请给我两份咖喱饭。"
+        },
+        {
+          "japanese": "スプーンをください。",
+          "chinese": "请给我一把勺子。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "选出「请给我菜单」。",
+          "options": [
+            {
+              "id": "A",
+              "text": "メニューにください。"
+            },
+            {
+              "id": "B",
+              "text": "メニューでください。"
+            },
+            {
+              "id": "C",
+              "text": "メニューをください。"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "选择唯一正确选项。",
+          "explanation": "请求物品时用を标记对象。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "请给我两份蛋糕，应该说哪一句？",
+          "options": [
+            {
+              "id": "A",
+              "text": "ケーキを二つください。"
+            },
+            {
+              "id": "B",
+              "text": "ケーキを一つください。"
+            },
+            {
+              "id": "C",
+              "text": "ケーキを三つください。"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "选择唯一正确选项。",
+          "explanation": "二つ表示两个。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "填入一个助词。お茶（　）ください。",
+          "options": [],
+          "answers": [
+            "を"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "填写括号内的部分。",
+          "explanation": "お茶是索取的物品。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "用平假名补全「请给我一份」。これをひとつ（　）。",
+          "options": [],
+          "answers": [
+            "ください"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "填写括号内的部分。",
+          "explanation": "数量放在ください之前。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "用「〜をください」向店员要一杯咖啡。",
+          "options": [],
+          "answers": [
+            "コーヒーを一杯ください。"
+          ],
+          "gradingMode": "AI",
+          "rubric": "须包含咖啡、数量一和礼貌请求，可用一杯或一つ。",
+          "explanation": "参考表达为「コーヒーを一杯ください。」须包含咖啡、数量一和礼貌请求，可用一杯或一つ。"
+        }
+      ]
+    },
+    {
+      "code": "n5-temoii",
+      "version": 1,
+      "title": "〜てもいいですか",
+      "level": "N5",
+      "category": "许可",
+      "summary": "询问能否入座、拍照或换座位。",
+      "connection": "动词て形＋もいいですか",
+      "explanation": "把要做的动作变成て形，再加「もいいですか」。例如「座る」变成「座って」，「飲む」变成「飲んで」。",
+      "usage": "在店里做某件事前，先询问店员是否允许，听到肯定回答后再行动。",
+      "commonErrors": "「撮る」的て形是「撮って」，不要说成「撮りてもいいですか」。",
+      "comparison": "「窓を開けてもいいですか」问自己能否开窗。「窓を開けてください」请对方开窗。",
+      "scenes": [
+        "RESTAURANT"
+      ],
+      "examples": [
+        {
+          "japanese": "ここに座ってもいいですか。",
+          "chinese": "我可以坐这里吗？"
+        },
+        {
+          "japanese": "料理の写真を撮ってもいいですか。",
+          "chinese": "可以给菜品拍照吗？"
+        },
+        {
+          "japanese": "席を変えてもいいですか。",
+          "chinese": "我可以换个座位吗？"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "想问自己能不能看菜单，选哪一句？",
+          "options": [
+            {
+              "id": "A",
+              "text": "メニューを見てもいいですか。"
+            },
+            {
+              "id": "B",
+              "text": "メニューを見てください。"
+            },
+            {
+              "id": "C",
+              "text": "メニューを見たいです。"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "选择唯一正确选项。",
+          "explanation": "見てもいいですか是在征求许可。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "「飲む」接「もいいですか」时用哪个形式？",
+          "options": [
+            {
+              "id": "A",
+              "text": "飲むて"
+            },
+            {
+              "id": "B",
+              "text": "飲んで"
+            },
+            {
+              "id": "C",
+              "text": "飲みて"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "选择唯一正确选项。",
+          "explanation": "む结尾的五段动词变成んで。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "填入「座る」的て形。ここに（　）もいいですか。",
+          "options": [],
+          "answers": [
+            "座って"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "填写括号内的部分。",
+          "explanation": "座る是五段动词，る变成って。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "用平假名补全许可问句。これを食べて（　）ですか。",
+          "options": [],
+          "answers": [
+            "もいい"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "填写括号内的部分。",
+          "explanation": "て形后加もいいですか。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "用「〜てもいいですか」问店员是否可以在这里拍照。",
+          "options": [],
+          "answers": [
+            "ここで写真を撮ってもいいですか。"
+          ],
+          "gradingMode": "AI",
+          "rubric": "表达在这里拍照并征求许可，注意撮って的促音。",
+          "explanation": "参考表达为「ここで写真を撮ってもいいですか。」表达在这里拍照并征求许可，注意撮って的促音。"
+        }
+      ]
+    }
+  ]
+}
