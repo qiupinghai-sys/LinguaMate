@@ -20,9 +20,65 @@ import java.util.*;
 public class PracticeApi {
     final JdbcTemplate db;
     final ObjectMapper json;
-    public PracticeApi(JdbcTemplate db,ObjectMapper json) {
+    private final Grading grading;
+    public PracticeApi(JdbcTemplate db,ObjectMapper json,Grading grading) {
+        this.grading=grading;
         this.db=db;
         this.json=json;
+    }
+
+    record Answer(@NotNull @Positive Long questionId,@NotBlank String answer) {}
+
+    @PostMapping("/practice-sessions/{sessionId}/answers")
+    @Transactional
+    public ResponseEntity<Attempt> submit(@AuthenticationPrincipal Profile user,@PathVariable Long sessionId,
+            @Valid @RequestBody Answer body,@RequestHeader(value="Idempotency-Key",required=false) String key) {
+        lock(user,key);
+        Attempt a=find(user,sessionId,body.questionId);
+        var prior=db.queryForList("""
+            SELECT id FROM exercise_attempts WHERE user_id=? AND request_id=?
+            """,Long.class,user.id(),key);
+        var row=grading.row(user.id(),sessionId,body.questionId);
+        if(!prior.isEmpty()) {
+            if(prior.getFirst()!=row.id() || !body.answer.equals(a.answer)) throw new ApiFailure(IDEMPOTENCY_CONFLICT);
+            return response(a);
+        }
+        if(!a.status.equals("UNANSWERED")) throw new ApiFailure(ALREADY_SUBMITTED);
+        int length=body.answer.codePointCount(0,body.answer.length());
+        if(length>(a.question.kind.equals("BLANK")?100:300) ||
+            (a.question.kind.equals("SINGLE") && a.question.options.stream().noneMatch(o->o.id().equals(body.answer))))
+            throw new ApiFailure(VALIDATION_ERROR);
+        db.update("""
+            UPDATE exercise_attempts SET answer_text=?,request_id=?,status='PENDING',submitted_at=NOW(3)
+            WHERE id=? AND status='UNANSWERED'
+            """,body.answer,key,row.id());
+        db.update("UPDATE exercise_sessions SET updated_at=NOW(3) WHERE id=?",sessionId);
+        if(row.snapshot().path("gradingMode").asText().equals("RULE"))
+            grading.rule(row,body.answer);
+        return response(find(user,sessionId,body.questionId));
+    }
+
+    @PostMapping("/practice-sessions/{sessionId}/questions/{questionId}/retry")
+    @Transactional
+    public ResponseEntity<Attempt> retry(@AuthenticationPrincipal Profile user,@PathVariable Long sessionId,
+                                          @PathVariable Long questionId) {
+        lock(user,"retry");
+        var a=find(user,sessionId,questionId);
+        if(a.status.equals("UNANSWERED")) throw new ApiFailure(INVALID_STATE);
+        if(a.status.equals("FAILED")) db.update("""
+            UPDATE exercise_attempts SET status='PENDING'
+            WHERE user_id=? AND session_id=? AND exercise_id=? AND status='FAILED'
+            """,user.id(),sessionId,questionId);
+        return response(find(user,sessionId,questionId));
+    }
+
+    private Attempt find(Profile user,Long sessionId,Long question) {
+        return get(user,sessionId).attempts.stream().filter(a->a.question.id.equals(question))
+            .findFirst().orElseThrow(()->new ApiFailure(RESOURCE_NOT_FOUND));
+    }
+
+    private ResponseEntity<Attempt> response(Attempt a) {
+        return ResponseEntity.status(a.status.equals("PENDING")?202:200).body(a);
     }
 
     record Version(@NotNull @Positive Long versionId) {}

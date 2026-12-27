@@ -62,6 +62,32 @@ class PracticeTest {
         assertThat(response).doesNotContain("answers","rubric","explanation","feedback");
         return new com.fasterxml.jackson.databind.ObjectMapper().readTree(response).at("/session/id").asText();
     }
+    String practice;
+    java.util.List<Long> ids;
+    void prepare() throws Exception {
+        String session=begin();
+        practice="/api/v1/practice-sessions/"+session;
+        ids=db.queryForList("SELECT exercise_id FROM exercise_attempts WHERE session_id=? ORDER BY position_no",Long.class,session);
+    }
+    org.springframework.test.web.servlet.ResultActions answer(int i,String text,String key) throws Exception {
+        return send(practice+"/answers",key,"{\"questionId\":\""+ids.get(i)+"\",\"answer\":\""+text+"\"}");
+    }
+    @Test void grade() throws Exception {
+        prepare();
+        answer(0,"D","bad").andExpect(status().isBadRequest());
+        for(int n=0;n<2;n++) answer(0,"A","one").andExpect(status().isOk())
+            .andExpect(jsonPath("$.feedback.correct").value(false));
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM error_records WHERE version_id=?",Integer.class,version)).isEqualTo(1);
+        answer(0,"B","one").andExpect(jsonPath("$.code").value("IDEMPOTENCY_CONFLICT"));
+        answer(0,"B","different").andExpect(jsonPath("$.code").value("ALREADY_SUBMITTED"));
+        answer(2,"x".repeat(101),"long").andExpect(status().isBadRequest());
+        answer(2,"行きたい","blank").andExpect(jsonPath("$.feedback.correct").value(true));
+        answer(4,"ラーメンを食べたいです。","open").andExpect(status().isAccepted())
+            .andExpect(jsonPath("$.feedback").doesNotExist());
+        db.update("UPDATE exercise_attempts SET status='FAILED' WHERE exercise_id=?",ids.get(4));
+        send(practice+"/questions/"+ids.get(4)+"/retry","retry","").andExpect(status().isAccepted())
+            .andExpect(jsonPath("$.answer").value("ラーメンを食べたいです。"));
+    }
     @Test void resume() throws Exception {
         String id=begin();
         for(String key:new String[]{"first","another"})
