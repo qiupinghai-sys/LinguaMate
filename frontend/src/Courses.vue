@@ -2,10 +2,11 @@
 import {nextTick,ref,watch,onUnmounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {api} from './api'
+import {openPractice} from './practice'
 
 const labels = {NOT_STARTED:'未开始',IN_PROGRESS:'学习中',COMPLETED:'已完成'}
-type Course = {id:string,title:string,category:string,level:string,summary:string,status:keyof typeof labels}
-type Detail = {course:Course,connection:string,explanation:string,usage:string,commonErrors:string,
+type Course = {id:string,versionId:string,title:string,category:string,level:string,summary:string,status:keyof typeof labels}
+type Detail = {course:Course,activeSessionId?:string,connection:string,explanation:string,usage:string,commonErrors:string,
   comparison?:string,examples:{japanese:string,chinese:string}[]}
 const route=useRoute(), router=useRouter()
 const id=route.params.courseId
@@ -17,6 +18,24 @@ const position=()=> 'course-list:'+router.resolve({path:'/courses',query:route.q
 function remember(){ sessionStorage.setItem(position(),String(window.scrollY)) }
 function filter(key:string,value:string){
   void router.replace({path:'/courses',query:{...route.query,page:undefined,[key]:value||undefined}})
+}
+const starting=ref(false),startError=ref('')
+let intent=''
+async function start(){
+  if(!detail.value||starting.value)return
+  starting.value=true
+  startError.value=''
+  try{
+    const c=detail.value.course
+    intent ||= crypto.randomUUID()
+    await openPractice(router,c.id,c.versionId,intent,route.query)
+  }catch(e:any){
+    if(e.response?.data?.code==='VERSION_CHANGED'){
+      intent=''
+      await load()
+      startError.value='课程内容已更新，请阅读新版后再开始。'
+    }else startError.value='暂时无法开始练习，请重试。'
+  }finally{starting.value=false}
 }
 let request=0
 onUnmounted(()=>request++)
@@ -112,6 +131,10 @@ watch(()=>route.fullPath,()=>{if(route.path===(id?'/courses/'+id:'/courses'))voi
         <template v-if="detail.comparison"><h3>相似表达</h3><p>{{detail.comparison}}</p></template>
         <RouterLink class="back" :to="{path:'/courses',query:route.query}">← 返回课程列表</RouterLink>
       </div>
+      <div class="practice-start">
+        <span v-if="startError" role="alert" class="error">{{startError}}</span>
+        <button :disabled="starting" @click="start">{{starting?'正在打开…':detail.activeSessionId?'继续练习':'开始练习'}} →</button>
+      </div>
     </article>
   </div>
 </template>
@@ -148,4 +171,10 @@ article {margin-top:16px}
 .example div {color:#183732;font-size:20px}
 .tip {background:#fff5e8;border-radius:14px;padding:18px}
 .tip h3 {color:#894b23}
+.practice-start{padding:18px 5%;background:#f1f8f4;border-top:1px solid #dbe9e3;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:767px){
+  article{overflow:visible}
+  .practice-start{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));padding:10px;border-radius:14px}
+  .practice-start button{width:100%}
+}
 </style>

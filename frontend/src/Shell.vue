@@ -3,6 +3,7 @@ import {computed, ref, onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {api,useSession} from './api'
 import Courses from './Courses.vue'
+import Practice from './Practice.vue'
 
 const router = useRouter()
 const session = useSession()
@@ -28,7 +29,7 @@ const nav = [
   ['mistakes','我的错题','错题','M5 3h14v18l-7-5-7 5z M9 9h6']
 ]
 const current = computed(()=>{
-  const key = route.meta.preview ? route.query.tab : route.path.split('/')[1]
+  const key = route.params.sessionId?'courses':route.meta.preview ? route.query.tab : route.path.split('/')[1]
   return nav.find(([slug])=>slug===key) ?? nav[0]
 })
 const state = ref<'loading'|'error'|'empty'>('loading')
@@ -40,7 +41,8 @@ async function check(){
   } catch { state.value='error' }
 }
 const showCourses = computed(()=>/^\/courses(?:\/[^/]+)?$/.test(route.path))
-onMounted(()=>{if(!showCourses.value) void check()})
+const practiceTitle=computed(()=>route.params.sessionId?(route.path.startsWith('/results/')?'练习结果':'课程练习'):'')
+onMounted(()=>{if(!showCourses.value&&!practiceTitle.value) void check()})
 </script>
 
 <template>
@@ -59,12 +61,13 @@ onMounted(()=>{if(!showCourses.value) void check()})
     </aside>
     <main>
       <header>
-        <h1>{{route.path==='/settings'?'个人设置':current[1]}}</h1>
+        <h1>{{practiceTitle||(route.path==='/settings'?'个人设置':current[1])}}</h1>
         <span v-if="route.meta.preview" role="status" :class="state">{{state==='empty'?'● 服务已连接':state==='loading'?'正在连接…':'服务未连接'}}</span>
         <button v-else :disabled="leaving" @click="logout">退出登录</button>
       </header>
       <p v-if="failed" class="error" role="alert">退出失败，请重试。</p>
-      <Courses v-if="showCourses"/>
+      <Practice v-if="practiceTitle"/>
+      <Courses v-else-if="showCourses"/>
       <template v-else>
       <div class="hero">
         <div class="sun"></div>
