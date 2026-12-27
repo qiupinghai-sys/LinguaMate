@@ -1,0 +1,101 @@
+package com.linguamate.course;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.linguamate.auth.Accounts.Profile;
+import com.linguamate.common.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import java.sql.*;
+import java.time.Instant;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/v1/courses")
+@Transactional(readOnly=true)
+public class CourseApi {
+    private final JdbcTemplate db;
+    public CourseApi(JdbcTemplate db) { this.db=db; }
+
+    record Course(Long id,Long versionId,String title,String level,String category,String summary,String status) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Detail(Course course,String connection,String explanation,List<LessonBook.Example> examples,
+                  String usage,String commonErrors,String comparison,Long activeSessionId,List<Long> recommendedScenarioIds) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Progress(Long courseId,String status,Instant lastStudiedAt,Instant completedAt) {}
+    public record Filter(@Pattern(regexp="N[345]") String level,@Size(min=1,max=60) String category,
+                         @Pattern(regexp="NOT_STARTED|IN_PROGRESS|COMPLETED") String status) {}
+
+    private static final String FROM="""
+        FROM course_versions v LEFT JOIN learning_records p ON p.course_id=v.course_id AND p.user_id=?
+        WHERE v.status='PUBLISHED'
+        """;
+    private static final String SELECT="SELECT v.*,COALESCE(p.status,'NOT_STARTED') AS progress ";
+    private Course course(ResultSet r,int index) throws SQLException {
+        return new Course(r.getLong("course_id"),r.getLong("id"),r.getString("title"),r.getString("jlpt_level"),
+                r.getString("category"),r.getString("summary"),r.getString("progress"));
+    }
+
+    @GetMapping
+    public PageQuery.Result<Course> list(@AuthenticationPrincipal Profile user,@Valid @ModelAttribute Filter filter,
+                                         @Valid @ModelAttribute PageQuery page) {
+        List<Object> args=new ArrayList<>();
+        args.add(user.id());
+        String sql=FROM;
+        if(filter.level()!=null) { sql+=" AND v.jlpt_level=?"; args.add(filter.level()); }
+        if(filter.category()!=null) { sql+=" AND v.category=?"; args.add(filter.category()); }
+        if(filter.status()!=null) { sql+=" AND COALESCE(p.status,'NOT_STARTED')=?"; args.add(filter.status()); }
+        long count=db.queryForObject("SELECT COUNT(*) "+sql,Long.class,args.toArray());
+        args.add(page.size());
+        args.add(page.offset());
+        return page.result(db.query(SELECT+sql+" ORDER BY v.jlpt_level DESC,v.course_id LIMIT ? OFFSET ?",
+                this::course,args.toArray()),count);
+    }
+
+    @GetMapping("/categories")
+    public Map<String,List<String>> categories() {
+        return Map.of("items",db.queryForList(
+            "SELECT DISTINCT category FROM course_versions WHERE status='PUBLISHED' ORDER BY category",String.class));
+    }
+
+    @GetMapping("/{courseId}")
+    public Detail detail(@AuthenticationPrincipal Profile user,@PathVariable Long courseId) {
+        return db.query(SELECT+FROM+" AND v.course_id=?",(r,i)->{
+            var item=course(r,i);
+            var examples=db.query("""
+                SELECT sentence_ja,translation_zh FROM grammar_examples WHERE version_id=? ORDER BY position_no
+                """,(e,n)->new LessonBook.Example(e.getString(1),e.getString(2)),item.versionId());
+            var scenes=db.queryForList("""
+                SELECT cs.scenario_id FROM course_scenarios cs JOIN conversation_scenarios s ON s.id=cs.scenario_id
+                WHERE cs.version_id=? AND s.enabled ORDER BY cs.priority_no
+                """,Long.class,item.versionId());
+            var active=db.queryForList("""
+                SELECT id FROM exercise_sessions WHERE user_id=? AND version_id=? AND status='IN_PROGRESS'
+                ORDER BY updated_at DESC,id DESC LIMIT 1
+                """,Long.class,user.id(),item.versionId());
+            return new Detail(item,r.getString("connection_rule"),r.getString("explanation_zh"),examples,
+                r.getString("usage_notes"),r.getString("common_errors"),r.getString("comparison"),
+                active.isEmpty()?null:active.getFirst(),scenes);
+        },user.id(),courseId).stream().findFirst().orElseThrow(()->new ApiFailure(ApiFailure.Code.RESOURCE_NOT_FOUND));
+    }
+
+    @PostMapping("/{courseId}/start")
+    @Transactional
+    public Progress start(@AuthenticationPrincipal Profile user,@PathVariable Long courseId) {
+        if(db.queryForList("SELECT id FROM course_versions WHERE live_course_id=? FOR SHARE",Long.class,courseId).isEmpty())
+            throw new ApiFailure(ApiFailure.Code.RESOURCE_NOT_FOUND);
+        db.update("""
+            INSERT INTO learning_records(user_id,course_id,status,last_studied_at)
+            VALUES(?,?,'IN_PROGRESS',CURRENT_TIMESTAMP(3))
+            ON DUPLICATE KEY UPDATE last_studied_at=GREATEST(last_studied_at,CURRENT_TIMESTAMP(3))
+            """,user.id(),courseId);
+        return db.queryForObject("SELECT * FROM learning_records WHERE user_id=? AND course_id=?",(r,i)->{
+            var completed=r.getTimestamp("completed_at");
+            return new Progress(courseId,r.getString("status"),r.getTimestamp("last_studied_at").toInstant(),
+                completed==null?null:completed.toInstant());
+        },user.id(),courseId);
+    }
+}

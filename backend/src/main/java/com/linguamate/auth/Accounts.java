@@ -9,9 +9,9 @@ import java.util.Locale;
 import java.util.Optional;
 
 @Repository
-class Accounts {
+public class Accounts {
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Profile(Long id, String email, String displayName, String level, Instant createdAt) {}
+    public record Profile(Long id, String email, String displayName, String level, Instant createdAt) {}
     record Account(Profile profile, String status, long version, String hash) {}
     record Identity(long id, long version) implements java.io.Serializable {}
 
