@@ -12,13 +12,14 @@ app.use(createPinia())
 const session = useSession()
 const auth = ['login','register','verify-email','forgot-password','reset-password']
 const learning = ['dashboard','courses','courses/:courseId','courses/:courseId/practice/:sessionId',
-  'results/:sessionId','conversation','conversation/:conversationId','conversation/:conversationId/review',
+  'results/:sessionId','review','conversation/:conversationId','conversation/:conversationId/review',
   'history','mistakes','settings']
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     {path:'/',redirect:'/dashboard'},
+    {path:'/conversation',redirect:'/courses'},
     ...auth.map(name=>({path:'/'+name,component:AuthPage,meta:{public:true}})),
     ...learning.map(name=>({path:'/'+name,component:Shell})),
     ...(import.meta.env.DEV?[{path:'/preview',component:Shell,meta:{public:true,preview:true}}]:[]),

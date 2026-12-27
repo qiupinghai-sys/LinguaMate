@@ -1,10 +1,10 @@
 # LinguaMate API設計書
 
-**LM-API-05 · v0.1 评审稿 · 2026-12-26**
+**LM-API-05 · v0.2 · 2026-12-27**
 
 [OpenAPI 3.0.3 定义](05-openapi.json) · [基本设计](../architecture/01-系统基本设计书.md) · [画面设计](../ui/03-画面設計書.md) · [数据库设计](../database/04-DB設計書.md) · [需求基线](../../要件定義.docx)
 
-本稿约定 Vue 客户端与 Spring Boot 服务端的 HTTP 接口。共 33 个操作、32 个路径、45 个数据模型。机器可读文件定义字段与必填项，本文补充跨字段规则、权限、状态转换和异常恢复。尚未实现服务。个人资料编辑和邮箱变更为 P1，其余按 MVP 设计。
+本稿约定 Vue 客户端与 Spring Boot 服务端的 HTTP 接口。共 34 个操作、33 个路径、47 个数据模型。机器可读文件定义字段与必填项，本文补充跨字段规则、权限、状态转换和异常恢复。实现进度以任务清单为准。个人资料编辑和邮箱变更为 P1，多轮对话及复盘为 P2。
 
 ## 1. 接入约定
 
@@ -54,7 +54,7 @@
 | 19 | 07,10,11,16 | 读取轮次与已批改反馈 | `GET /practice-sessions/{sessionId}` | — | 200 Practice |
 | 20 | 10 | 提交单题答案 | `POST /practice-sessions/{sessionId}/answers` | Answer ★ | 200/202 Attempt |
 | 21 | 10 | 重试失败的批改 | `POST /practice-sessions/{sessionId}/questions/{questionId}/retry` | — | 200/202 Attempt |
-| 22 | 12 | 列出情境与推荐标志 | `GET /scenarios` | ?versionId | 200 ScenarioList |
+| 22 | 09,11,12 | 列出本课已启用场景 | `GET /scenarios` | versionId 必填 | 200 ScenarioList |
 | 23 | 12 | 创建会话并排队生成开场 | `POST /conversations` | StartChat ★ | 200/201 Chat |
 | 24 | 13,14,16 | 查看对话及复盘状态 | `GET /conversations/{conversationId}` | — | 200 Chat |
 | 25 | 13 | 发送消息并排队回复 | `POST /conversations/{conversationId}/messages` | Send ★ | 200/202 Chat |
@@ -65,6 +65,7 @@
 | 30 | 07,15 | 按时间查询最近活动 | `GET /me/activities` | ?page ?size ?type | 200 ActivityPage |
 | 31 | 15 | 历次练习 | `GET /me/practice-sessions` | ?page ?size ?status ?courseId | 200 PracticeBriefPage |
 | 32 | 15 | 历次对话 | `GET /me/conversations` | ?page ?size ?status | 200 ChatBriefPage |
+| 34 | 07,18 | 查询本人复习计划 | `GET /me/reviews` | — | 200 ReviewQueue |
 | 33 | 07,16 | 筛选错题并定位来源 | `GET /me/errors` | ?page ?size ?source ?kind ?courseId | 200 MistakePage |
 
 ## 3. 模块规则
@@ -90,7 +91,7 @@
 
 ### 3.4 AI 对话 · FR-012～015
 
-- 自由会话省略 versionId。关联练习从课程详情获得 versionId，情境列表标记 recommended。仅 enabled 为 true 时可开始。后端从版本解析课程主档，不接受客户端指定角色指令。
+- 从课程或练习结果取得 versionId。缺少版本返回 400，未发布或未关联时列表为空。创建对话须再次验证版本已发布、场景已关联且启用。后端从版本解析课程主档，不接受客户端指定角色指令。
 - 新建返回 201 和 ACTIVE 会话，首条 ASSISTANT 消息可为 PENDING。每轮用户消息与助手占位共用幂等键。收到 202 后查询 GET /conversations/{conversationId}。回复失败时仅对该助手消息调用 retry。等待期间不可并发发言或结束。
 - 结束后立即锁定消息，返回 REVIEW_PENDING。此后仅可读取原文和总结。REVIEW_FAILED 允许 review-retry，COMPLETED 才返回 review。时长为 endedAt 与 startedAt 的差。Review.errors 仅引用本会话用户消息。
 - MVP 暂按短会话一次返回全部消息，建议限制每次 30 轮用户发言，达到上限后保留结束和复盘入口。具体轮数与每日额度待 AI 设计定稿。助手提示由 hint 返回，展开提示无需再次调用模型。
@@ -203,8 +204,10 @@ Idempotency-Key: answer-301-805-a
 | PracticeBrief | `id` ID，`courseId` ID，`versionId` ID，`title` string，`status` IN_PROGRESS / COMPLETED，`gradedCount` integer，`questionCount` integer，`updatedAt` date-time |
 | Practice | `session` PracticeBrief，`attempts` Attempt[]，`courseStatus` NOT_STARTED / IN_PROGRESS / COMPLETED |
 | Scenario | `id` ID，`code` string，`title` string，`enabled` boolean，`recommended` boolean |
+| ReviewQueue | `today` 东京日期，`items` ReviewItem[]。错题数降序、到期日及课程 ID 升序，仅限本人 |
+| ReviewItem | `courseId` ID，`sessionId` 上轮 ID，`title` string，`level` string，`errors` 非负整数，`dueDate` 日期。到期日不晚于 today 时推荐复习 |
 | ScenarioList | `items` Scenario[] |
-| StartChat | `scenarioId` ID，`level` N5 / N4 / N3，`versionId?` ID |
+| StartChat | `scenarioId` ID，`level` N5 / N4 / N3，`versionId` ID |
 | Send | `body` string(1–500) |
 | ChatBrief | `id` ID，`scenarioId` ID，`title` string，`level` N5 / N4 / N3，`versionId?` ID，`courseId?` ID，`status` ACTIVE / REVIEW_PENDING / REVIEW_FAILED / COMPLETED，`startedAt` date-time，`updatedAt` date-time，`endedAt?` date-time |
 | Message | `id` ID，`sequence` integer，`speaker` USER / ASSISTANT，`status` PENDING / SENT / FAILED，`body?` string，`hint?` string |

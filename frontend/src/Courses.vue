@@ -3,6 +3,7 @@ import {nextTick,ref,watch,onUnmounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {api} from './api'
 import {openPractice} from './practice'
+import Scene from './Scene.vue'
 
 const labels = {NOT_STARTED:'未开始',IN_PROGRESS:'学习中',COMPLETED:'已完成'}
 type Course = {id:string,versionId:string,title:string,category:string,level:string,summary:string,status:keyof typeof labels}
@@ -131,6 +132,7 @@ watch(()=>route.fullPath,()=>{if(route.path===(id?'/courses/'+id:'/courses'))voi
         <template v-if="detail.comparison"><h3>相似表达</h3><p>{{detail.comparison}}</p></template>
         <RouterLink class="back" :to="{path:'/courses',query:route.query}">← 返回课程列表</RouterLink>
       </div>
+      <Scene :key="detail.course.versionId" :version="detail.course.versionId" :title="detail.course.title"/>
       <div class="practice-start">
         <span v-if="startError" role="alert" class="error">{{startError}}</span>
         <button :disabled="starting" @click="start">{{starting?'正在打开…':detail.activeSessionId?'继续练习':'开始练习'}} →</button>

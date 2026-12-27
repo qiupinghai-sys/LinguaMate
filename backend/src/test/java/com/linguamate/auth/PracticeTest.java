@@ -87,6 +87,14 @@ class PracticeTest {
         var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
         String completed=mapper.readTree(send(url+"/complete","ok",body).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString()).required("completedAt").asText();
+        mvc.perform(get("/api/v1/me/reviews").session(s))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].errors").value(1))
+            .andExpect(jsonPath("$.items[0].sessionId").value(id));
+        mvc.perform(get("/api/v1/me/reviews").session(login("reviews@example.invalid")))
+            .andExpect(jsonPath("$.items.length()").value(0));
+        mvc.perform(get("/api/v1/scenarios").session(s)).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/scenarios").param("versionId",version).session(s))
+            .andExpect(jsonPath("$.items[0].code").value("RESTAURANT"));
         start("again").andExpect(status().isCreated()).andExpect(jsonPath("$.session.gradedCount").value(0))
             .andExpect(jsonPath("$.courseStatus").value("COMPLETED"));
         send(url+"/complete","again",body).andExpect(jsonPath("$.completedAt").value(completed));

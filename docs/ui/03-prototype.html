@@ -6,7 +6,7 @@
 <header><b>LinguaMate</b><span>交互原型 · 示例数据</span><select aria-label="切换页面" id="pages"></select></header>
 <main><nav></nav><section></section></main><aside>仅用于页面评审 · 操作模拟跳转，无数据保存 · 请勿输入真实账号或密码</aside>
 <script>
-const pages=[["产品介绍","开始学习→03；已有账号→02；已登录时主按钮改为进入学习→07"],["登录","登录→07；忘记密码→05；注册→03"],["注册","注册并发送验证邮件→04；返回登录→02"],["邮箱验证","确认验证→02；重新发送→04；返回登录→02"],["忘记密码","发送重置邮件→05；返回登录→02"],["重置密码","保存新密码→02；重新申请→05"],["学习首页","继续练习→10；浏览课程→08；情境会话→12；近期错误→16"],["语法课程列表","查看课程→09；清除筛选→08"],["课程详情","开始练习→10；用本课语法会话→12；返回列表→08"],["课程练习","查看本轮结果→11；暂时离开→07"],["练习结果","标记课程完成→11；用本课语法会话→12；再练一次→10；回顾语法→09；选择下一课→08"],["情境选择","开始会话→13；返回首页→07"],["AI 对话","确认结束并查看总结→14；暂时离开→15"],["对话总结","查看原文→13；换个情境→12；复习关联语法→09；学习记录→15"],["学习记录","课程详情→09；继续练习→10；查看结果→11；恢复会话→13；查看总结→14；全部错误→16"],["我的错题","查看已完成原题→11；查看对话原文→13；复习语法→09；未完成轮次→10"],["个人设置","保存并返回→07；验证新邮箱→04；取消→07"]];
+const pages=[["产品介绍","开始学习→03；已有账号→02；已登录时主按钮改为进入学习→07"],["登录","登录→07；忘记密码→05；注册→03"],["注册","注册并发送验证邮件→04；返回登录→02"],["邮箱验证","确认验证→02；重新发送→04；返回登录→02"],["忘记密码","发送重置邮件→05；返回登录→02"],["重置密码","保存新密码→02；重新申请→05"],["学习首页","继续练习→10；浏览课程→08；智能复习→18；近期错误→16"],["语法课程列表","查看课程→09；清除筛选→08"],["课程详情","开始练习→10；场景对话→12；返回列表→08"],["课程练习","查看本轮结果→11；暂时离开→07"],["练习结果","标记课程完成→11；场景对话→12；再练一次→10；回顾语法→09；选择下一课→08"],["课程场景对话","返回本课→09；多轮对话预览→13"],["AI 对话","确认结束并查看总结→14；暂时离开→15"],["对话总结","查看原文→13；换个情境→12；复习关联语法→09；学习记录→15"],["学习记录","课程详情→09；继续练习→10；查看结果→11；恢复会话→13；查看总结→14；全部错误→16"],["我的错题","查看已完成原题→11；查看对话原文→13；复习语法→09；未完成轮次→10"],["个人设置","保存并返回→07；验证新邮箱→04；取消→07"],["智能复习","回顾上轮→11；复习课程→09；浏览课程→08"]];
 const id=n=>'P'+String(n).padStart(2,'0'), menu=document.querySelector('select'),main=document.querySelector('main');
 menu.innerHTML=pages.map(([t],i)=>'<option value="'+id(i+1)+'">'+id(i+1)+' · '+t+'</option>').join('');
 menu.onchange=()=>location.hash=menu.value;
@@ -16,22 +16,23 @@ const views=[
 mail+pw,mail+pair+'<small>建议使用 6～64 个字符，含英文字母和数字</small>',
 card('验证链接已打开<p>请确认验证 m•••@example.com</p>'),
 mail+'我们会向已注册的邮箱发送重置链接。',pair,
-card('继续学习 · N5<p>'+lesson+'</p><progress value="4" max="5"></progress>已提交 4 / 5 题')+'已完成 2 节　·　最近学习 今天 10:25'+card('推荐会话　餐厅点餐'),
+card('继续学习 · N5<p>'+lesson+'</p><progress value="4" max="5"></progress>已提交 4 / 5 题')+'已完成 2 节　·　最近学习 今天 10:25'+card('智能复习　今天复习 1 节课'),
 choices('全部等级 N5 N4 N3')+choices('全部分类 愿望 请求')+card('N5　愿望　·　学习中<p>'+lesson+'</p><a href="#P09">查看课程 →</a>')+card('N5　请求　·　未开始<p>～てください</p>'),
 lesson+card('动词ます形去掉ます ＋ たいです<p>食べます → 食べたいです</p>')+ex+card('点餐时可以用这个句型回答想吃什么。<p>注意　不能直接在辞书形后加たい。</p>','gold')+'<details><summary>向 AI 追问</summary>'+field('你的问题')+'</details>',
 '～たいです　·　5 / 5<progress value="5" max="5"></progress>'+card('造句题<p>请用「～たいです」告诉店员你想吃拉面。</p>')+'<label>你的回答<textarea rows="3">ラーメンを食べるたいです。</textarea></label><button onclick="this.nextElementSibling.hidden=false;this.disabled=true">提交答案</button><div hidden>'+error+'</div>',
 '～たいです　·　已反馈 5 / 5 题'+card('第 5 题 · 你的回答<p>ラーメンを食べるたいです。</p>')+error+ex,
-card('目标语法　～たいです')+choices('N5 N4 N3')+choices('餐厅点餐 自我介绍 购物 工作交流 朋友聊天 日常生活')+card('你是顾客，试着告诉店员自己想吃什么。'),
+card('目标语法　～たいです')+choices('N5 N4 N3')+choices('餐厅点餐')+card('你是顾客，试着告诉店员自己想吃什么。'),
 '餐厅点餐　·　N5'+chat+'<details><summary>提示</summary>可以用「～が食べたいです」回答。</details><label>日语消息<textarea rows="2"></textarea></label>',
 '餐厅点餐　·　N5'+card('表达自然　·　未使用目标句型<p>ラーメンをお願いします。</p>这是自然的点餐方式，本次不计错。')+card('如果要表达愿望，可以试试'+ex,'gold')+'新词　注文（ちゅうもん）· 点餐',
 '已完成 2 节　·　学习中 1 节'+card('今天 10:30　餐厅点餐 · 已总结')+card('今天 10:25　～たいです · 练习已完成'),
 choices('所有来源 练习 对话')+choices('所有类型 语法错误 不自然表达')+card('今天 10:25　练习 · ～たいです<p>ラーメンを食べるたいです。</p>')+error,
-field('显示名')+choices('N5 N4 N3')+mail+'注册时间　2026-12-26'
+field('显示名')+choices('N5 N4 N3')+mail+'注册时间　2026-12-26',
+card('今日待复习　·　1 节课<p>～たいです　上轮错题 1 道</p>')+card('接下来　·　～をください<p>明天复习</p>')
 ];
 function render(){
 let n=Number(location.hash.slice(2));if(!pages[n-1])n=7;
 menu.value=id(n);main.className=n<7?'account':n===10||n===13?'task':'';
-document.querySelector('nav').innerHTML=[7,8,12,15,16].map((k,i)=>'<a class="'+((n>=8&&n<=11?8:n>=12&&n<=14?12:n)===k?'on':'')+'" href="#'+id(k)+'">'+['首页','课程','会话','记录','错题'][i]+'</a>').join('');
+document.querySelector('nav').innerHTML=[7,8,18,15,16].map((k,i)=>'<a class="'+((n>=8&&n<=14?8:n)===k?'on':'')+'" href="#'+id(k)+'">'+['首页','课程','复习','记录','错题'][i]+'</a>').join('');
 let [title,actions]=pages[n-1];
 document.querySelector('section').innerHTML='<small>'+id(n)+' / LinguaMate</small>'+(n===7?'　<a href="#P17">个人设置</a>':'')+'<h1>'+title+'</h1>'+views[n-1]+'<footer>'+actions.split('；').map((a,i)=>{let [label,k]=a.split('→');return '<a class="'+(i?'':'primary')+'" href="#P'+k+'">'+label+'</a>'}).join('')+'</footer><p id="msg" role="status"></p>';
 document.querySelectorAll('footer a').forEach(a=>a.onclick=e=>{if(a.hash==='#'+id(n)){e.preventDefault();document.querySelector('#msg').textContent=({4:'验证邮件已重新发送',5:'如果该邮箱已注册，你会收到重置邮件。',8:'筛选已清除',11:'课程已完成'})[n];if(n===8)document.querySelectorAll('section select').forEach(s=>s.selectedIndex=0)}});

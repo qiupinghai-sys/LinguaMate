@@ -3,6 +3,7 @@ import {computed, ref, onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {api,useSession} from './api'
 import Courses from './Courses.vue'
+import SmartReview from './SmartReview.vue'
 import Practice from './Practice.vue'
 
 const router = useRouter()
@@ -24,12 +25,12 @@ const route = useRoute()
 const nav = [
   ['dashboard','学习首页','首页','M3 10 12 3l9 7v11H3z M9 21v-7h6v7'],
   ['courses','语法课程','课程','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
-  ['conversation','AI 会话','会话','M21 11a9 8 0 0 1-12 8l-6 2 1-6a9 8 0 1 1 17-4Z M8 11h.1m4 0h.1m4 0h.1'],
+  ['review','智能复习','复习','M3 11a9 9 0 1 1 2 7M3 4v7h7m0 1 2 2 5-5'],
   ['history','学习记录','记录','M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v6l4 2'],
   ['mistakes','我的错题','错题','M5 3h14v18l-7-5-7 5z M9 9h6']
 ]
 const current = computed(()=>{
-  const key = route.params.sessionId?'courses':route.meta.preview ? route.query.tab : route.path.split('/')[1]
+  const key = route.params.sessionId||route.params.conversationId?'courses':route.meta.preview ? route.query.tab : route.path.split('/')[1]
   return nav.find(([slug])=>slug===key) ?? nav[0]
 })
 const state = ref<'loading'|'error'|'empty'>('loading')
@@ -42,7 +43,8 @@ async function check(){
 }
 const showCourses = computed(()=>/^\/courses(?:\/[^/]+)?$/.test(route.path))
 const practiceTitle=computed(()=>route.params.sessionId?(route.path.startsWith('/results/')?'练习结果':'课程练习'):'')
-onMounted(()=>{if(!showCourses.value&&!practiceTitle.value) void check()})
+const reviewing=computed(()=>['/dashboard','/review'].includes(route.path))
+onMounted(()=>{if(!showCourses.value&&!practiceTitle.value&&!reviewing.value) void check()})
 </script>
 
 <template>
@@ -66,7 +68,8 @@ onMounted(()=>{if(!showCourses.value&&!practiceTitle.value) void check()})
         <button v-else :disabled="leaving" @click="logout">退出登录</button>
       </header>
       <p v-if="failed" class="error" role="alert">退出失败，请重试。</p>
-      <Practice v-if="practiceTitle"/>
+      <SmartReview v-if="reviewing" :compact="route.path==='/dashboard'"/>
+      <Practice v-else-if="practiceTitle"/>
       <Courses v-else-if="showCourses"/>
       <template v-else>
       <div class="hero">

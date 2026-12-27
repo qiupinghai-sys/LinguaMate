@@ -2,6 +2,7 @@
 import {computed,onMounted,onUnmounted,ref} from 'vue'
 import {onBeforeRouteLeave,useRoute,useRouter} from 'vue-router'
 import Review from './Review.vue'
+import Scene from './Scene.vue'
 import {api} from './api'
 import {openPractice} from './practice'
 
@@ -152,6 +153,7 @@ async function finish(again:boolean){
             <RouterLink to="/courses">选择下一课 →</RouterLink>
           </div>
         </article>
+        <Scene :version="record.session.versionId" :title="record.session.title"/>
         <details v-for="(a,i) in record.attempts" :key="a.question.id" :open="i===firstError||String(route.query.questionId)===a.question.id">
           <summary>{{i+1}}　{{a.question.prompt}}</summary>
           <p class="answer">你的答案　{{display(a)}}</p>

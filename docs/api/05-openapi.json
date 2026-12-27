@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LinguaMate MVP API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "LM-API-05 · 评审稿。写请求先获取 CSRF 令牌。"
   },
   "servers": [
@@ -1452,7 +1452,7 @@
         "tags": [
           "会话"
         ],
-        "summary": "列出情境与推荐标志",
+        "summary": "列出本课已启用场景",
         "operationId": "scenarios",
         "parameters": [
           {
@@ -1462,7 +1462,7 @@
               "type": "string",
               "pattern": "^[1-9][0-9]{0,18}$"
             },
-            "required": false
+            "required": true
           }
         ],
         "responses": {
@@ -2382,6 +2382,51 @@
           }
         }
       }
+    },
+    "/me/reviews": {
+      "get": {
+        "tags": [
+          "学习记录"
+        ],
+        "summary": "查询本人复习计划",
+        "operationId": "reviews",
+        "responses": {
+          "200": {
+            "description": "成功或返回现有结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3139,7 +3184,8 @@
         },
         "required": [
           "scenarioId",
-          "level"
+          "level",
+          "versionId"
         ]
       },
       "Send": {
@@ -3664,6 +3710,67 @@
           "page",
           "size",
           "total"
+        ]
+      },
+      "ReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "N5",
+              "N4",
+              "N3"
+            ]
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "errors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "courseId",
+          "title",
+          "level",
+          "sessionId",
+          "errors",
+          "dueDate"
+        ]
+      },
+      "ReviewQueue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            }
+          }
+        },
+        "required": [
+          "today",
+          "items"
         ]
       }
     },
