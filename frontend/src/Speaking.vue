@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {onBeforeUnmount,ref} from 'vue'
-import {reading,compareReading} from './readings'
+import {reading,compareReading,prepareReadings} from './readings'
 
 import {capture} from './capture'
 import {prepareSound} from './practiceSound'
@@ -27,6 +27,17 @@ const browser=window as SpeechWindow
 const Recognizer=browser.SpeechRecognition??browser.webkitSpeechRecognition
 const synth=window.speechSynthesis
 const secure=window.isSecureContext
+const dictionary=ref<'loading'|'ready'|'failed'>('loading')
+async function loadDictionary(){
+  dictionary.value='loading'
+  try{
+    await prepareReadings(import.meta.env.BASE_URL+'kuromoji/')
+    dictionary.value='ready'
+  }catch{
+    dictionary.value='failed'
+  }
+}
+if(secure&&Recognizer)void loadDictionary()
 const props=defineProps<{examples:{japanese:string,chinese:string}[]}>()
 const rows=ref(props.examples.map(ex=>({...ex,heard:'',played:false,message:'',diff:undefined as ReturnType<typeof compareReading>|undefined,url:'',turn:0})))
 const emit=defineEmits<{passed:[],incorrect:[]}>()
@@ -85,7 +96,7 @@ function play(i:number){
   try{synth.speak(utterance)}catch{finish(true)}
 }
 async function listen(i:number){
-  if(!Recognizer||!rows.value[i].played)return
+  if(!Recognizer||!rows.value[i].played||dictionary.value!=='ready')return
   prepareSound()
   if(mic){
     const active=mic
@@ -298,6 +309,8 @@ onBeforeUnmount(()=>{
     <small v-if="!synth">音声を再生できません。</small>
     <small v-else-if="!secure">HTTPSで開いてください。</small>
     <small v-else-if="!Recognizer">音声認識に未対応です。iPhoneではSafariで開いてください。</small>
+    <small v-else-if="dictionary==='loading'" role="status">読み方の辞書を読み込んでいます…</small>
+    <small v-else-if="dictionary==='failed'" role="alert">辞書を読み込めませんでした。<button @click="loadDictionary">再試行</button></small>
     <div v-for="(row,i) in rows" :key="i" class="sentence">
 
       <div class="wave" aria-hidden="true" :class="{active:playing===i||listening===i}">
@@ -309,7 +322,7 @@ onBeforeUnmount(()=>{
           <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="playing===i" d="M6 6h12v12H6z"/><path v-else d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg>
           {{playing===i?'停止':row.played?'もう一度':'聞く'}}
         </button>
-        <button :class="{recording:listening===i}" :disabled="!row.played||!Recognizer||!secure||playing>=0||phase==='waiting'&&listening===i||(listening>=0&&listening!==i)" @click="listen(i)">
+        <button :class="{recording:listening===i}" :disabled="dictionary!=='ready'||!row.played||!Recognizer||!secure||playing>=0||phase==='waiting'&&listening===i||(listening>=0&&listening!==i)" @click="listen(i)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0 M12 18v4"/></svg>
           {{listening===i?(phase==='preparing'?'取消':phase==='waiting'?'認識中':'終了'):'話す'}}
         </button>
