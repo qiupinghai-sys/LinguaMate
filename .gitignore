@@ -8,6 +8,7 @@ backend/.local/
 *.iml
 *.log
 node_modules/
+frontend/public/kuromoji/
 dist/
 target/
 *.tsbuildinfo

@@ -9,17 +9,24 @@ export function prepareSound(){
 }
 
 export function playCorrect(){
+  playCue('correct')
+}
+
+export function playCue(kind:'start'|'correct'|'retry'){
+  prepareSound()
   const audio=context
-  if(!audio||audio.state!=='running')return
+  if(!audio||audio.state==='closed')return
+  const [from,to,duration]=kind==='start'?[740,940,.13]:kind==='correct'?[880,1240,.27]:[520,360,.24]
   const now=audio.currentTime
   const tone=audio.createOscillator()
   const gain=audio.createGain()
-  tone.frequency.setValueAtTime(880,now)
-  tone.frequency.exponentialRampToValueAtTime(1240,now+0.09)
+  tone.frequency.setValueAtTime(from,now)
+  tone.frequency.exponentialRampToValueAtTime(to,now+duration/3)
   gain.gain.setValueAtTime(0,now)
   gain.gain.linearRampToValueAtTime(0.1,now+0.008)
-  gain.gain.exponentialRampToValueAtTime(0.0001,now+0.26)
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+duration-.01)
   tone.connect(gain).connect(audio.destination)
   tone.start(now)
-  tone.stop(now+0.27)
+  tone.stop(now+duration)
+  return ()=>{gain.disconnect();tone.disconnect()}
 }

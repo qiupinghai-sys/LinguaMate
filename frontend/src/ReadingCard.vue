@@ -43,6 +43,7 @@ onUnmounted(stop)
       <span v-if="prefs.zh" lang="zh">{{meaning}}</span>
     </div>
     <button v-if="voice" @click="read">{{playing?'■ 停止':'▶ 聞く'}}</button>
+    <slot :stop="stop"/>
     <small v-if="failed" role="status">音声を再生できません</small>
   </div>
 </template>

@@ -92,10 +92,10 @@ const sessionProgress=ref(false)
 function saveProgress(){
   try{sessionStorage.setItem(progressKey,JSON.stringify({oral:oral.value,passed:passed.value}))}catch{}
 }
-function markOral(ok:boolean){
-  passed.value[oral.value]=ok
+function markOral(){
+  passed.value[oral.value]=true
   saveProgress()
-  if(ok)celebrate(advanceOral,1000)
+  celebrate(advanceOral,1000)
 }
 function showOral(i:number){
   oral.value=i
@@ -310,10 +310,10 @@ async function finish(again:boolean){
           :class="{done:a.status==='GRADED'&&correct(a),wrong:a.status==='GRADED'&&!correct(a),now:oral<0&&i===index}"></span>
           <span v-for="(_,i) in examples" :key="'oral'+i" :style="{order:split+i+1}" :class="{done:passed[i],wrong:passed[i]===false,now:oral===i}"></span>
         </div>
-        <div v-if="success" class="success" role="status">✓ 正解！</div>
+        <div v-if="success&&oral<0" class="success" role="status">✓ 正解！</div>
         <article class="oral" v-if="oral>=0" :inert="success">
           <small>聞き取り　{{split+oral+1}} / {{total}}</small>
-          <Speaking :key="oral" :examples="[examples[oral]]" @passed="markOral(true)" @incorrect="markOral(false)"/>
+          <Speaking :key="oral" :examples="[examples[oral]]" @passed="markOral"/>
           <button :class="{again:!passed[oral]}" @click="advanceOral">
             {{!passed[oral]?'スキップ':oral+1===examples.length&&record.session.status==='COMPLETED'?'結果を見る':'次へ'}} →
           </button>
