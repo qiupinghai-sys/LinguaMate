@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue'
-import {useRoute} from 'vue-router'
+import {computed,ref,watchPostEffect} from 'vue'
+import {useRoute,useRouter} from 'vue-router'
 import {remember,bookmark,type Lesson} from './study'
 import type {Selection} from './exercise'
 import {units} from './units'
@@ -37,8 +37,21 @@ function choose(option:string){
   selected.value=option
   if(option===unit[7])complete()
 }
-const example=computed(()=>units[progress.example])
-const reveal=ref(false)
+const open=ref(false)
+const router=useRouter()
+const studio=ref<HTMLDialogElement>()
+watchPostEffect(()=>studio.value?.showModal())
+function closeStudio(){
+  if(unit)open.value=false
+  else void router.push(to())
+}
+const current=ref(unit?index:progress.example)
+const example=computed(()=>units[current.value])
+const attempt=ref(0)
+function move(step:number){
+  current.value=(current.value+step+units.length)%units.length
+  if(!unit)progress.example=current.value
+}
 </script>
 <template>
   <div class="pilot">
@@ -75,7 +88,9 @@ const reveal=ref(false)
       <WordDeck v-else-if="key==='words'" :version="course.versionId" @complete="complete"/>
       <template v-else-if="unit">
         <div class="banner"><small>文法　{{key}} / 6</small><h2>{{unit[0]}}</h2><p>{{unit[1].replace(/ます$/,'')}}<del v-if="unit[1].endsWith('ます')">ます</del> → {{unit[1].replace(/ます$/,'')}}<mark>{{unit[2]}}</mark></p></div>
-        <ReadingCard :text="unit[3]" :kana="unit[4]" :meaning="unit[5]"/>
+        <ReadingCard :text="unit[3]" :kana="unit[4]" :meaning="unit[5]" v-slot="{stop}">
+          <button class="launch" @click="stop();current=index;open=true">跟读练习 →</button>
+        </ReadingCard>
         <div class="quiz">
           <button v-if="skills?.length&&points?.[index]" :disabled="busy" @click="$emit('start',{mode:'SHORT',pointCode:points[index].code,size:3})">この文法を練習 →</button>
           <h3>{{unit[6]}}</h3>
@@ -84,15 +99,26 @@ const reveal=ref(false)
           <RouterLink v-if="selected===unit[7]" class="cta" :to="to(next?String(next):undefined)">{{next?'次の文法':'学習メニュー'}} →</RouterLink>
         </div>
       </template>
-      <template v-else-if="key==='listen'||key==='speak'">
-        <h3>{{key==='listen'?'聞く':'話す'}}　{{progress.example+1}} / 6</h3>
-        <div class="quiz">
-          <p v-if="key==='speak'||reveal">{{example[3]}}</p>
-          <Speaking :key="progress.example" :examples="[{japanese:example[3],chinese:example[5]}]"/>
-          <button v-if="key==='listen'" @click="reveal=!reveal">{{reveal?'隠す':'文を見る'}}</button>
-          <button @click="progress.example=(progress.example+1)%6;reveal=false">次の文 →</button>
-        </div>
-      </template>
+      <Teleport to="body" v-if="open||key==='listen'||key==='speak'">
+        <dialog class="studio" ref="studio" aria-label="跟读练习" @cancel.prevent="closeStudio">
+          <div class="top">
+            <button aria-label="关闭" @click="closeStudio">×</button>
+            <strong>{{example[0]}}</strong>
+            <small>{{current+1}} / {{units.length}}</small>
+          </div>
+          <div class="steps"><i v-for="(_,i) in units" :key="i" :class="{blue:i<=current}"/></div>
+          <div class="center">
+            <div class="sheet">
+              <Speaking :key="current+'-'+attempt" studio :examples="[{japanese:example[3],chinese:example[5]}]"/>
+              <button class="restart" @click="attempt++">↻　重新开始</button>
+            </div>
+          </div>
+          <div class="bottom">
+            <button aria-label="上一句" @click="move(-1)">‹</button>
+            <button aria-label="下一句" @click="move(1)">下一句 →</button>
+          </div>
+        </dialog>
+      </Teleport>
     </template>
   </div>
 </template>
@@ -115,4 +141,23 @@ mark{background:#ffe1ab;color:#663909;border-radius:6px;padding:2px 4px;font-wei
 del{color:#865a47}
 .drills{display:grid;gap:10px}
 button:disabled{opacity:.55}
+.readingCard .launch{background:#2453ef;color:white;margin-left:10px;font-weight:650;padding:10px 18px;border-radius:14px}
+.studio{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#f4f5fa;color:#171e2e;padding: max(18px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+.studio[open]{display:flex;flex-direction:column;align-items:center}
+.top,.steps,.center,.bottom{width:min(100%,520px);display:flex;align-items:center;justify-content:space-between}
+.top strong{font-size:18px}
+.top small{font-variant-numeric:tabular-nums;font-size:14px}
+.studio button{background:white;color:#202639;padding:0;min-height:46px;border-radius:40px;box-shadow:0 2px 8px #243a6712;border:1px solid #dee2ec}
+.top button,.bottom button:first-child{width:46px;font-size:30px;line-height:1}
+.steps{gap:5px;margin:16px 0}
+.steps i{height:8px;background:#d6dce7;border-radius:9px;flex:1}
+.steps .blue{background:#2453ef}
+.center{flex:1 0 auto;padding:16px 0 32px}
+.sheet{width:100%;box-sizing:border-box;text-align:center;background:white;border:1px solid #e6e9f0;border-radius:32px;padding:18px 20px 22px;box-shadow:0 6px 24px #1b326315,0 2px 5px #21356812}
+.sheet:has(.live){box-shadow:0 10px 24px #2453ef30}
+.sheet:has(.pass){box-shadow:0 10px 24px #0aa68030}
+.sheet:has(.miss){box-shadow:0 10px 24px #df6d4230}
+.studio .restart{background:#f1f2f5;border:0;padding:0 18px;box-shadow:none;font-size:15px;margin-top:14px}
+.bottom{justify-content:center;gap:22px}
+.bottom button:last-child{color:#2453ef;font-weight:650;padding:0 24px;min-height:54px}
 </style>
