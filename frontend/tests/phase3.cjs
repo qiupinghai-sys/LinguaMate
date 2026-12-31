@@ -46,7 +46,7 @@ const server=require('http').createServer((req,res)=>{
  await wait('.quiz')
  console.log('navigation & refresh OK')
  await click('button:text-is("中文")')
- await wait('text=我想在河里游泳。')
+ await wait('text=想去游泳。')
  await click('.return')
  await click('a[href*="unit=words"]')
  await click('button:has-text("保存")')

@@ -1,5 +1,5 @@
 // Keep the recording in memory until the learner retries or leaves the lesson.
-export function capture(stream:MediaStream,level:(value:number)=>void,save:(url:string)=>void){
+export function capture(stream:MediaStream,level:(value:number)=>void,save?:(url:string)=>void){
   let context:AudioContext|undefined,recorder:MediaRecorder|undefined
   let frame=0,sound=false
   try{
@@ -20,7 +20,7 @@ export function capture(stream:MediaStream,level:(value:number)=>void,save:(url:
     measure()
     void context.resume().catch(()=>{})
   }catch{context?.close();context=undefined}
-  try{
+  if(save)try{
     const writer=new MediaRecorder(stream)
     const chunks:Blob[]=[]
     writer.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}

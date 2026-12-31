@@ -3,7 +3,7 @@ import {onBeforeUnmount,onMounted,watch,computed,ref} from 'vue'
 import {reading,prepareReadings,displayProgress,lockReading,readingComplete} from './readings'
 
 import {capture} from './capture'
-import {prepareSound} from './practiceSound'
+import {prepareSound,playCue} from './practiceSound'
 
 type Recognition={
   onstart:()=>void
@@ -40,9 +40,9 @@ async function loadDictionary(){
   }
 }
 if(secure&&Recognizer)void loadDictionary()
-const props=defineProps<{studio?:boolean,examples:{japanese:string,chinese:string}[]}>()
+const props=defineProps<{studio?:boolean,paused?:boolean,examples:{japanese:string,chinese:string,hiddenPrefix?:string}[]}>()
 const rows=ref(props.examples.map(ex=>({...ex,locked:[] as boolean[],retry:false,played:false,message:'',url:'',turn:0})))
-const emit=defineEmits<{passed:[]}>()
+const emit=defineEmits<{passed:[],replayed:[correct:boolean]}>()
 const playing=ref(-1),listening=ref(-1)
 let speech:SpeechSynthesisUtterance|undefined, mic:Recognition|undefined
 let endReading=()=>{}
@@ -74,19 +74,68 @@ function stopAudio(){
   playing.value=-1
   synth.cancel()
 }
-const highlights=computed(()=>rows.value.map(row=>displayProgress(row.japanese,row.locked)))
+const revealed=ref(false)
+const highlights=computed(()=>rows.value.map(row=>{
+  const parts=displayProgress(row.japanese,row.locked)
+  const prefix=row.hiddenPrefix
+  if(!prefix||revealed.value||parts[0].matched)return {parts,masked:false}
+  // Before the first recognition event the entire sentence is a single part.
+  const rest=parts[0].text.slice(prefix.length)
+  return {masked:true,parts:rest?[{text:rest,matched:false},...parts.slice(1)]:parts.slice(1)}
+}))
 const pending=ref(-1)
-watch([pending,dictionary],()=>{
-  if(pending.value<0||dictionary.value!=='ready')return
+const cue=ref<{index:number,kind:'start'|'correct'|'retry'}>()
+watch([cue,()=>props.paused],([next,paused],_,cleanup)=>{
+  if(!next||paused)return
+  const {index,kind}=next
+  let stopTone:(()=>void)|undefined
+  let timer:number
+  function sound(){
+    stopTone=playCue(kind)
+    timer=window.setTimeout(()=>{
+      cue.value=undefined
+      if(kind==='start')void listen(index)
+      else play(index,false,true)
+    },kind==='start'?150:300)
+  }
+  if(kind==='start'||kind==='correct')timer=window.setTimeout(sound,200)
+  else sound()
+  cleanup(()=>{window.clearTimeout(timer);stopTone?.()})
+})
+watch([pending,dictionary,()=>props.paused],()=>{
+  if(props.paused||pending.value<0||dictionary.value!=='ready')return
   const i=pending.value
   pending.value=-1
-  if(!document.hidden&&!mic&&playing.value<0)void listen(i)
+  if(document.hidden||mic||playing.value>=0)return
+  if(props.studio)cue.value={index:i,kind:'start'}
+  else void listen(i)
+})
+let pausedSpeech=false
+watch(()=>props.paused,paused=>{
+  if(!paused){
+    if(pausedSpeech)synth.resume()
+    pausedSpeech=false
+    return
+  }
+  pauseReplay()
+  if(speech){
+    pausedSpeech=true
+    synth.pause()
+  }
+  if(mic){
+    const active=mic
+    pending.value=listening.value
+    rows.value[listening.value].turn++
+    release()
+    active.abort()
+  }
 })
 onMounted(()=>{
+  if(props.studio)prepareSound()
   if(synth&&rows.value.length&&!document.hidden)play(0,true)
 })
 let playbackTimeout:number|undefined
-function play(i:number,follow=false){
+function play(i:number,follow=false,replay=false){
   pending.value=-1
   window.clearTimeout(playbackTimeout)
   if(playing.value===i)return stopAudio()
@@ -105,16 +154,21 @@ function play(i:number,follow=false){
     window.clearTimeout(playbackTimeout)
     speech=undefined
     playing.value=-1
-    if(error)row.message='再生できません。日本語音声の設定をご確認ください。'
+    if(replay){
+      if(error)row.message='复读未能播放。'
+      emit('replayed',readingComplete(row.locked))
+      return
+    }
+    if(error)row.message=props.studio?'示范未能播放，请点「重新开始」重试。':'再生できません。日本語音声の設定をご確認ください。'
     else{
       row.played=true
-      if(follow&&!props.studio&&secure&&Recognizer)pending.value=i
+      if(follow&&secure&&Recognizer)pending.value=i
     }
   }
   utterance.onend=()=>finish()
   utterance.onerror=()=>finish(true)
   playbackTimeout=window.setTimeout(()=>{
-    if(speech===utterance&&!synth.speaking)finish(true)
+    if(speech===utterance&&!props.paused&&!synth.speaking)finish(true)
   },3500)
   try{synth.speak(utterance)}catch{finish(true)}
 }
@@ -174,6 +228,7 @@ async function listen(i:number){
       finish('')
       session.abort()
       emit('passed')
+      if(props.studio)cue.value={index:i,kind:'correct'}
       return
     }
     if(phase.value==='ready'&&reading(completed+segment)){
@@ -195,7 +250,7 @@ async function listen(i:number){
       if(mic!==session||phase.value==='waiting'||completed||segment)return
       try{session.start()}catch(error){
         if(error instanceof Error&&error.name==='InvalidStateError')return
-        finish('语音识别无法重新启动，请再点「跟读」。')
+        finish('语音识别无法重新启动，请重试。')
       }
     },450)
   }
@@ -220,6 +275,7 @@ async function listen(i:number){
     if(mic!==session)return
     row.retry=receivedText||lastVoice>0
     finish(row.retry?'':diagnosis())
+    if(row.retry&&props.studio)cue.value={index:i,kind:'retry'}
   }
   endReading=()=>{
     if(mic!==session||phase.value!=='ready')return
@@ -240,7 +296,7 @@ async function listen(i:number){
     started=Date.now()
     timeout=window.setTimeout(()=>{
       if(mic!==session)return
-      finish(props.studio?'没有听清，请再点「跟读」试一次。':diagnosis())
+      finish(props.studio?'没有听清，请重试。':diagnosis())
       session.abort()
     },15000)
   }
@@ -358,7 +414,7 @@ async function listen(i:number){
         lastVoice=Date.now()
         if(voiceFrames===3)scheduleEnd()
       }
-    },url=>{
+    },props.studio?undefined:url=>{
       if(row.turn===turn)row.url=url
       else URL.revokeObjectURL(url)
     })
@@ -376,6 +432,7 @@ async function listen(i:number){
 onBeforeUnmount(()=>{
   window.clearTimeout(playbackTimeout)
   stopAudio()
+  if(pausedSpeech)synth.resume()
   pauseReplay()
   for(const row of rows.value){
     row.turn++
@@ -390,7 +447,7 @@ onBeforeUnmount(()=>{
   <div v-if="rows.length" class="speaking" :class="{focused:studio}">
     <details class="help">
       <summary aria-label="使い方と音声の取り扱い">ⓘ</summary>
-      お手本を聞いて、同じ文を話しましょう。何度でも聞けます。音声がブラウザの認識サービスに送信される場合があります。録音は録り直すかページを離れると消えます。
+      お手本を聞いて、同じ文を話しましょう。何度でも聞けます。音声がブラウザの認識サービスに送信される場合があります。<span v-if="!studio">録音は録り直すかページを離れると消えます。</span>
     </details>
     <small v-if="!synth">音声を再生できません。</small>
     <small v-else-if="!secure">HTTPSで開いてください。</small>
@@ -400,37 +457,41 @@ onBeforeUnmount(()=>{
     <div v-for="(row,i) in rows" :key="i" class="sentence">
 
       <div class="cue" role="status">
-        <span v-if="playing===i">{{studio?'听示范':'お手本を聞こう'}}</span>
+        <span v-if="paused">Ⅱ　已暂停</span>
+        <span v-else-if="playing===i&&!row.retry&&!readingComplete(row.locked)">{{studio?'听示范':'お手本を聞こう'}}</span>
         <span v-else-if="studio&&listening===i" class="live">{{phase==='ready'?(row.locked.includes(false)&&row.locked.includes(true)?'继续读灰色部分':'现在说'):phase==='waiting'?'识别中…':'准备麦克风…'}}</span>
         <span v-else-if="listening===i" class="live">{{phase==='ready'?'今、話してください':phase==='waiting'?'判定中…':'マイク準備中…'}}</span>
         <span v-else-if="row.retry" class="miss">×　{{studio?'还不太对':'もう少し'}}</span>
         <span v-else-if="readingComplete(row.locked)" class="pass">✓　{{studio?'正确':'正解！'}}</span>
-        <span v-else-if="studio">{{row.played?'点击「跟读」开始':'请听示范'}}</span>
+        <span v-else-if="studio">{{row.message?'请重试':pending===i||cue?'准备跟读…':row.played?'等待跟读':'请听示范'}}</span>
         <span v-else>{{row.played?'まねして話そう':'聞いてみよう'}}</span>
       </div>
-      <h3 lang="ja" :class="{complete:row.retry||readingComplete(row.locked)}"><span v-for="(part,n) in highlights[i]" :key="n" :class="{matched:part.matched}">{{part.text}}</span></h3>
+      <h3 lang="ja" :class="{complete:row.retry||readingComplete(row.locked)}">
+        <button v-if="highlights[i].masked" class="blank" aria-label="显示隐藏的动词" @click="revealed=true"></button><span v-for="(part,n) in highlights[i].parts" :key="n" :class="{matched:part.matched}">{{part.text}}</span>
+      </h3>
       <div class="translation" lang="zh">{{row.chinese}}</div>
-      <div class="controls">
+      <div v-if="!studio" class="controls">
         <button :class="{secondary:row.played&&playing!==i&&Recognizer&&secure}" :disabled="!synth||listening>=0" @click="play(i,!row.played)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="playing===i" d="M6 6h12v12H6z"/><path v-else d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg>
-          {{playing===i?'停止':studio?'示范':row.played?'お手本':'聞く'}}
+          {{playing===i?'停止':row.played?'お手本':'聞く'}}
         </button>
         <button :class="{recording:listening===i}" :disabled="dictionary!=='ready'||!row.played||!Recognizer||!secure||playing>=0||phase==='waiting'&&listening===i||(listening>=0&&listening!==i)" @click="listen(i)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0 M12 18v4"/></svg>
-          <template v-if="studio">{{listening===i?(phase==='preparing'?'取消':phase==='waiting'?'识别中':'说完了'):readingComplete(row.locked)?'再试一次':row.locked.some(Boolean)?'继续补读':'跟读'}}</template>
-          <template v-else>{{listening===i?(phase==='preparing'?'取消':phase==='waiting'?'認識中':'終了'):readingComplete(row.locked)?'再挑戦':row.locked.some(Boolean)?'続きを読む':'話す'}}</template>
+          {{listening===i?(phase==='preparing'?'取消':phase==='waiting'?'認識中':'終了'):readingComplete(row.locked)?'再挑戦':row.locked.some(Boolean)?'続きを読む':'話す'}}
         </button>
       </div>
+      <button v-else-if="!paused&&row.message&&!row.retry&&row.played&&listening<0&&playing<0&&Recognizer&&secure&&dictionary==='ready'"
+        class="resume" @click="listen(i)">重试</button>
       <label v-if="listening===i&&meter">{{studio?'麦克风':'マイク音量'}} <progress max="100" :value="volume"/></label>
-      <div v-if="row.url&&listening<0&&playing<0">
-        <small>{{studio?'我的录音':'録音を聞く'}}</small>
+      <div v-if="!studio&&row.url&&!cue&&listening<0&&playing<0">
+        <small>録音を聞く</small>
         <audio ref="players" controls :src="row.url" @play="pauseReplay($event.target)" aria-label="録音を聞く"/>
       </div>
       <div role="status">
         <template v-if="listening===i">
           <small v-if="phase==='preparing'">{{studio?'请允许麦克风和语音识别':'マイクを許可してください。'}}</small>
           <small v-if="phase==='ready'&&!studio">自動停止・最長90秒</small>
-          <small v-if="phase==='ready'&&!recording&&!singleMic">録音の再生に対応していません。</small>
+          <small v-if="!studio&&phase==='ready'&&!recording&&!singleMic">録音の再生に対応していません。</small>
         </template>
         <b v-if="row.message" class="warn">{{row.message}}</b>
 
@@ -451,6 +512,7 @@ summary::-webkit-details-marker{display:none}
 .cue .miss{background:#ffede6;color:#a73c22}
 h3{color:#8895a5;font-size:clamp(24px,6.8vw,32px);line-height:1.55;margin:22px 0 8px;overflow-wrap:anywhere}
 .matched{color:#2155eb}
+.speaking .blank{display:inline-block;vertical-align:middle;width:2em;height:1.23em;min-height:0;margin:0 .09em .12em 0;padding:0;border:0;border-radius:.18em;background:#d2d8e4;font-size:inherit}
 .complete .matched{color:#07946e}
 .translation{font-size:16px;color:#31433f;margin-bottom:28px}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 12px;max-width:420px}
@@ -471,8 +533,7 @@ audio{width:100%;max-width:360px;height:40px;margin:6px 0}
 .focused .cue{margin:0}
 .focused h3{margin:32px auto 12px;color:#9ba5b4;text-wrap:balance}
 .focused .translation{color:#181c27;margin-bottom:26px}
-.focused .controls button{background:transparent;color:#2453ef;font-size:16px;min-height:44px}
-.focused .controls button:disabled{color:#9aa4b7;opacity:.75}
+.focused .resume{color:#2453ef;background:#eef3ff;border-radius:24px;min-height:44px;font-weight:650}
 .focused progress{accent-color:#2453ef}
 .focused .pass{background:#0aaf87}
 .focused .complete .matched{color:#0aa680}
