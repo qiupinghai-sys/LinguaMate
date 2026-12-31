@@ -1,0 +1,4291 @@
+{
+  "scenes": [
+    {
+      "code": "STARTER_DAILY",
+      "title": "日常会話",
+      "role": "日常生活の相手として、学習者の文型に合わせて短い日本語で一問ずつ話してください。"
+    }
+  ],
+  "lessons": [
+    {
+      "code": "starter-01",
+      "version": 1,
+      "title": "第01課　名詞です",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "自我介绍时用「は」提示话题，用「も」表示身份相同。",
+      "connection": "名词＋です／じゃありません",
+      "explanation": "自我介绍时用「は」提示话题，用「も」表示身份相同。 例如「わたしは医者です。」",
+      "usage": "学生ですか。 → いいえ、会社員です。\nお名前は？ → リンです。",
+      "commonErrors": "助词「は」写作は，读作わ。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "私は学生です。",
+          "chinese": "我是学生。"
+        },
+        {
+          "japanese": "兄は会社員です。",
+          "chinese": "哥哥是公司职员。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "わたし（　）学生です。〔话题〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "に"
+            },
+            {
+              "id": "B",
+              "text": "は"
+            },
+            {
+              "id": "C",
+              "text": "を"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "わたしは学生です。〔话题〕 自我介绍时用「は」提示话题，用「も」表示身份相同。",
+          "explanation": "わたしは学生です。〔话题〕 自我介绍时用「は」提示话题，用「も」表示身份相同。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "ぼくは学生です。妹（　）学生です。",
+          "options": [
+            {
+              "id": "A",
+              "text": "を"
+            },
+            {
+              "id": "B",
+              "text": "で"
+            },
+            {
+              "id": "C",
+              "text": "も"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "ぼくは学生です。妹も学生です。 自我介绍时用「は」提示话题，用「も」表示身份相同。",
+          "explanation": "ぼくは学生です。妹も学生です。 自我介绍时用「は」提示话题，用「も」表示身份相同。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "リンさん（　）先生ですか。",
+          "options": [],
+          "answers": [
+            "は"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "リンさんは先生ですか。 名词＋です／じゃありません",
+          "explanation": "リンさんは先生ですか。 名词＋です／じゃありません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "父は医者じゃ（　）。",
+          "options": [],
+          "answers": [
+            "ありません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "父は医者じゃありません。 名词＋です／じゃありません",
+          "explanation": "父は医者じゃありません。 名词＋です／じゃありません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜医者です → 否定（じゃ）",
+          "options": [],
+          "answers": [
+            "医者じゃありません",
+            "いしゃじゃありません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "医者です → 否定（じゃ） → 医者じゃありません",
+          "explanation": "医者です → 否定（じゃ） → 医者じゃありません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜学生です → 疑问句",
+          "options": [],
+          "answers": [
+            "学生ですか",
+            "がくせいですか"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "学生です → 疑问句 → 学生ですか",
+          "explanation": "学生です → 疑问句 → 学生ですか"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜👩‍⚕️｜我是医生。",
+          "options": [],
+          "answers": [
+            "わたしは医者です",
+            "わたしはいしゃです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「名詞です」表达“我是医生。” 注意助词和时态。",
+          "explanation": "用「名詞です」表达“我是医生。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜👨‍🏫｜田中是老师。",
+          "options": [],
+          "answers": [
+            "田中さんは先生です",
+            "たなかさんはせんせいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「名詞です」表达“田中是老师。” 注意助词和时态。",
+          "explanation": "用「名詞です」表达“田中是老师。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜学生ですか。｜否定，说明自己是职员",
+          "options": [],
+          "answers": [
+            "いいえ、会社員です",
+            "いいえ、かいしゃいんです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「学生ですか。」，按提示作答：否定，说明自己是职员。",
+          "explanation": "回应「学生ですか。」，按提示作答：否定，说明自己是职员。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜お名前は？｜自我介绍姓林，用カタカナ",
+          "options": [],
+          "answers": [
+            "リンです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「お名前は？」，按提示作答：自我介绍姓林，用カタカナ。",
+          "explanation": "回应「お名前は？」，按提示作答：自我介绍姓林，用カタカナ。"
+        }
+      ]
+    },
+    {
+      "code": "starter-02",
+      "version": 1,
+      "title": "第02課　これ・それ・あれ",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "展示物品时，按距离说话人近、听话人近、双方都远来选指示词。",
+      "connection": "これ／それ／あれ＋は＋名词です",
+      "explanation": "展示物品时，按距离说话人近、听话人近、双方都远来选指示词。 例如「これは本です。」",
+      "usage": "これはだれの本ですか。 → わたしのです。\nこれは時計ですか。 → はい、そうです。",
+      "commonErrors": "「この」后面需要名词，不能单独当作「これ」。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "これはかぎです。",
+          "chinese": "这是钥匙。"
+        },
+        {
+          "japanese": "あれは学校です。",
+          "chinese": "那是学校。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "（　）はかぎです。〔手元〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "これ"
+            },
+            {
+              "id": "B",
+              "text": "この"
+            },
+            {
+              "id": "C",
+              "text": "どの"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "これはかぎです。〔手元〕 展示物品时，按距离说话人近、听话人近、双方都远来选指示词。",
+          "explanation": "これはかぎです。〔手元〕 展示物品时，按距离说话人近、听话人近、双方都远来选指示词。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "（　）かばんは母のです。〔遠く〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "どれ"
+            },
+            {
+              "id": "B",
+              "text": "あの"
+            },
+            {
+              "id": "C",
+              "text": "あれ"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "あのかばんは母のです。〔遠く〕 展示物品时，按距离说话人近、听话人近、双方都远来选指示词。",
+          "explanation": "あのかばんは母のです。〔遠く〕 展示物品时，按距离说话人近、听话人近、双方都远来选指示词。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "これはだれ（　）かさですか。",
+          "options": [],
+          "answers": [
+            "の"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "これはだれのかさですか。 これ／それ／あれ＋は＋名词です",
+          "explanation": "これはだれのかさですか。 これ／それ／あれ＋は＋名词です"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "それは何です（　）。",
+          "options": [],
+          "answers": [
+            "か"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "それは何ですか。 これ／それ／あれ＋は＋名词です",
+          "explanation": "それは何ですか。 これ／それ／あれ＋は＋名词です"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜これ＋本 → 一个名词短语",
+          "options": [],
+          "answers": [
+            "この本",
+            "このほん"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "これ＋本 → 一个名词短语 → この本",
+          "explanation": "これ＋本 → 一个名词短语 → この本"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜それ＋時計 → 一个名词短语",
+          "options": [],
+          "answers": [
+            "その時計",
+            "そのとけい"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "それ＋時計 → 一个名词短语 → その時計",
+          "explanation": "それ＋時計 → 一个名词短语 → その時計"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜📕｜这是书。",
+          "options": [],
+          "answers": [
+            "これは本です",
+            "これはほんです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「これ・それ・あれ」表达“这是书。” 注意助词和时态。",
+          "explanation": "用「これ・それ・あれ」表达“这是书。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜⌚｜那是手表。（靠近对方）",
+          "options": [],
+          "answers": [
+            "それは時計です",
+            "それはとけいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「これ・それ・あれ」表达“那是手表。（靠近对方）” 注意助词和时态。",
+          "explanation": "用「これ・それ・あれ」表达“那是手表。（靠近对方）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜これはだれの本ですか。｜说是自己的，用「の」省略本",
+          "options": [],
+          "answers": [
+            "わたしのです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「これはだれの本ですか。」，按提示作答：说是自己的，用「の」省略本。",
+          "explanation": "回应「これはだれの本ですか。」，按提示作答：说是自己的，用「の」省略本。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜これは時計ですか。｜肯定，用そう回答",
+          "options": [],
+          "answers": [
+            "はい、そうです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「これは時計ですか。」，按提示作答：肯定，用そう回答。",
+          "explanation": "回应「これは時計ですか。」，按提示作答：肯定，用そう回答。"
+        }
+      ]
+    },
+    {
+      "code": "starter-03",
+      "version": 1,
+      "title": "第03課　ここ・そこ・あそこ",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "在商场指路，用「どこ」询问地点。",
+      "connection": "地点＋は＋ここ／そこ／あそこです",
+      "explanation": "在商场指路，用「どこ」询问地点。 例如「ここは銀行です。」",
+      "usage": "銀行はどこですか。 → そこです。\n切手をください。 → 百円です。",
+      "commonErrors": "表示地点用ここ，指物才用これ。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "ここは駅です。",
+          "chinese": "这里是车站。"
+        },
+        {
+          "japanese": "ホテルはどこですか。",
+          "chinese": "酒店在哪里？"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "レジは（　）ですか。〔場所〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "だれ"
+            },
+            {
+              "id": "B",
+              "text": "何"
+            },
+            {
+              "id": "C",
+              "text": "どこ"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "レジはどこですか。〔場所〕 在商场指路，用「どこ」询问地点。",
+          "explanation": "レジはどこですか。〔場所〕 在商场指路，用「どこ」询问地点。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "（　）は食堂です。〔場所〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "あそこ"
+            },
+            {
+              "id": "B",
+              "text": "あの"
+            },
+            {
+              "id": "C",
+              "text": "あれ"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "あそこは食堂です。〔場所〕 在商场指路，用「どこ」询问地点。",
+          "explanation": "あそこは食堂です。〔場所〕 在商场指路，用「どこ」询问地点。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "ここ（　）受付です。",
+          "options": [],
+          "answers": [
+            "は"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "ここは受付です。 地点＋は＋ここ／そこ／あそこです",
+          "explanation": "ここは受付です。 地点＋は＋ここ／そこ／あそこです"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "トイレはどこです（　）。",
+          "options": [],
+          "answers": [
+            "か"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "トイレはどこですか。 地点＋は＋ここ／そこ／あそこです",
+          "explanation": "トイレはどこですか。 地点＋は＋ここ／そこ／あそこです"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜ここ → 更礼貌的说法",
+          "options": [],
+          "answers": [
+            "こちら"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "ここ → 更礼貌的说法 → こちら",
+          "explanation": "ここ → 更礼貌的说法 → こちら"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜どこ → 更礼貌的说法",
+          "options": [],
+          "answers": [
+            "どちら"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "どこ → 更礼貌的说法 → どちら",
+          "explanation": "どこ → 更礼貌的说法 → どちら"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🏦｜这里是银行。",
+          "options": [],
+          "answers": [
+            "ここは銀行です",
+            "ここはぎんこうです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「ここ・そこ・あそこ」表达“这里是银行。” 注意助词和时态。",
+          "explanation": "用「ここ・そこ・あそこ」表达“这里是银行。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🏣｜邮局在那边。（远处）",
+          "options": [],
+          "answers": [
+            "郵便局はあそこです",
+            "ゆうびんきょくはあそこです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「ここ・そこ・あそこ」表达“邮局在那边。（远处）” 注意助词和时态。",
+          "explanation": "用「ここ・そこ・あそこ」表达“邮局在那边。（远处）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜銀行はどこですか。｜指对方身边",
+          "options": [],
+          "answers": [
+            "そこです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「銀行はどこですか。」，按提示作答：指对方身边。",
+          "explanation": "回应「銀行はどこですか。」，按提示作答：指对方身边。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜切手をください。｜用「です」说一百日元",
+          "options": [],
+          "answers": [
+            "百円です",
+            "100円です",
+            "ひゃくえんです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「切手をください。」，按提示作答：用「です」说一百日元。",
+          "explanation": "回应「切手をください。」，按提示作答：用「です」说一百日元。"
+        }
+      ]
+    },
+    {
+      "code": "starter-04",
+      "version": 1,
+      "title": "第04課　時間と動詞の時制",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "谈作息时，具体时刻后用に，已经完成的动作改用ました。",
+      "connection": "时间＋に＋动词ます／ました",
+      "explanation": "谈作息时，具体时刻后用に，已经完成的动作改用ました。 例如「七時に起きます。」",
+      "usage": "何時に寝ますか。 → 十一時に寝ます。\n昨日も働きましたか。 → いいえ、働きませんでした。",
+      "commonErrors": "昨日通常不加に。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "朝、六時に起きます。",
+          "chinese": "早上六点起床。"
+        },
+        {
+          "japanese": "昨日は休みました。",
+          "chinese": "昨天休息了。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "六時（　）起きます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "が"
+            },
+            {
+              "id": "B",
+              "text": "に"
+            },
+            {
+              "id": "C",
+              "text": "を"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "六時に起きます。 谈作息时，具体时刻后用に，已经完成的动作改用ました。",
+          "explanation": "六時に起きます。 谈作息时，具体时刻后用に，已经完成的动作改用ました。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "昨日、働き（　）。〔肯定〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "ます"
+            },
+            {
+              "id": "B",
+              "text": "ません"
+            },
+            {
+              "id": "C",
+              "text": "ました"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "昨日、働きました。〔肯定〕 谈作息时，具体时刻后用に，已经完成的动作改用ました。",
+          "explanation": "昨日、働きました。〔肯定〕 谈作息时，具体时刻后用に，已经完成的动作改用ました。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "九時（　）五時まで働きます。",
+          "options": [],
+          "answers": [
+            "から"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "九時から五時まで働きます。 时间＋に＋动词ます／ました",
+          "explanation": "九時から五時まで働きます。 时间＋に＋动词ます／ました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "八時から十時（　）勉強します。",
+          "options": [],
+          "answers": [
+            "まで"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "八時から十時まで勉強します。 时间＋に＋动词ます／ました",
+          "explanation": "八時から十時まで勉強します。 时间＋に＋动词ます／ました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜寝ます → 过去肯定",
+          "options": [],
+          "answers": [
+            "寝ました",
+            "ねました"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "寝ます → 过去肯定 → 寝ました",
+          "explanation": "寝ます → 过去肯定 → 寝ました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜休みます → 过去否定",
+          "options": [],
+          "answers": [
+            "休みませんでした",
+            "やすみませんでした"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "休みます → 过去否定 → 休みませんでした",
+          "explanation": "休みます → 过去否定 → 休みませんでした"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🕖🌅｜我七点起床。",
+          "options": [],
+          "answers": [
+            "七時に起きます",
+            "7時に起きます",
+            "しちじにおきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「時間と動詞の時制」表达“我七点起床。” 注意助词和时态。",
+          "explanation": "用「時間と動詞の時制」表达“我七点起床。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜📚🌙｜昨晚学习了。",
+          "options": [],
+          "answers": [
+            "昨夜勉強しました",
+            "ゆうべ勉強しました",
+            "ゆうべべんきょうしました"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「時間と動詞の時制」表达“昨晚学习了。” 注意助词和时态。",
+          "explanation": "用「時間と動詞の時制」表达“昨晚学习了。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜何時に寝ますか。｜十一点",
+          "options": [],
+          "answers": [
+            "十一時に寝ます",
+            "11時に寝ます",
+            "じゅういちじにねます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「何時に寝ますか。」，按提示作答：十一点。",
+          "explanation": "回应「何時に寝ますか。」，按提示作答：十一点。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜昨日も働きましたか。｜否定，用过去时",
+          "options": [],
+          "answers": [
+            "いいえ、働きませんでした",
+            "いいえ、はたらきませんでした"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「昨日も働きましたか。」，按提示作答：否定，用过去时。",
+          "explanation": "回应「昨日も働きましたか。」，按提示作答：否定，用过去时。"
+        }
+      ]
+    },
+    {
+      "code": "starter-05",
+      "version": 1,
+      "title": "第05課　行きます・来ます・帰ります",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "说出行程时，把目的地、交通方式和同行者分别标出来。",
+      "connection": "地点＋へ／交通工具＋で／同伴＋と",
+      "explanation": "说出行程时，把目的地、交通方式和同行者分别标出来。 例如「電車で学校へ行きます。」",
+      "usage": "だれと行きますか。 → 友達と行きます。\n何で帰りますか。 → バスで帰ります。",
+      "commonErrors": "步行用歩いて，不说歩いてで。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "バスで駅へ行きます。",
+          "chinese": "坐公交去车站。"
+        },
+        {
+          "japanese": "友達と帰ります。",
+          "chinese": "和朋友一起回去。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "電車（　）京都へ行きます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "で"
+            },
+            {
+              "id": "B",
+              "text": "を"
+            },
+            {
+              "id": "C",
+              "text": "が"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "電車で京都へ行きます。 说出行程时，把目的地、交通方式和同行者分别标出来。",
+          "explanation": "電車で京都へ行きます。 说出行程时，把目的地、交通方式和同行者分别标出来。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "妹（　）家へ帰ります。〔一起〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "に"
+            },
+            {
+              "id": "B",
+              "text": "と"
+            },
+            {
+              "id": "C",
+              "text": "で"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "妹と家へ帰ります。〔一起〕 说出行程时，把目的地、交通方式和同行者分别标出来。",
+          "explanation": "妹と家へ帰ります。〔一起〕 说出行程时，把目的地、交通方式和同行者分别标出来。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "友達（　）大阪へ行きます。〔一起〕",
+          "options": [],
+          "answers": [
+            "と"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "友達と大阪へ行きます。〔一起〕 地点＋へ／交通工具＋で／同伴＋と",
+          "explanation": "友達と大阪へ行きます。〔一起〕 地点＋へ／交通工具＋で／同伴＋と"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "自転車（　）駅へ行きます。",
+          "options": [],
+          "answers": [
+            "で"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "自転車で駅へ行きます。 地点＋へ／交通工具＋で／同伴＋と",
+          "explanation": "自転車で駅へ行きます。 地点＋へ／交通工具＋で／同伴＋と"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜行きます → 过去肯定",
+          "options": [],
+          "answers": [
+            "行きました",
+            "いきました"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "行きます → 过去肯定 → 行きました",
+          "explanation": "行きます → 过去肯定 → 行きました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜帰ります → 过去否定",
+          "options": [],
+          "answers": [
+            "帰りませんでした",
+            "かえりませんでした"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "帰ります → 过去否定 → 帰りませんでした",
+          "explanation": "帰ります → 过去否定 → 帰りませんでした"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🚃🏫｜坐电车去学校。",
+          "options": [],
+          "answers": [
+            "電車で学校へ行きます",
+            "電車で学校に行きます",
+            "でんしゃでがっこうへいきます",
+            "でんしゃでがっこうにいきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「行きます・来ます・帰ります」表达“坐电车去学校。” 注意助词和时态。",
+          "explanation": "用「行きます・来ます・帰ります」表达“坐电车去学校。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🚕🏠｜坐出租车回家。",
+          "options": [],
+          "answers": [
+            "タクシーで家へ帰ります",
+            "タクシーで家に帰ります",
+            "タクシーでいえへかえります",
+            "タクシーでいえにかえります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「行きます・来ます・帰ります」表达“坐出租车回家。” 注意助词和时态。",
+          "explanation": "用「行きます・来ます・帰ります」表达“坐出租车回家。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜だれと行きますか。｜和朋友去",
+          "options": [],
+          "answers": [
+            "友達と行きます",
+            "ともだちといきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「だれと行きますか。」，按提示作答：和朋友去。",
+          "explanation": "回应「だれと行きますか。」，按提示作答：和朋友去。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜何で帰りますか。｜坐公交车回去",
+          "options": [],
+          "answers": [
+            "バスで帰ります",
+            "バスでかえります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「何で帰りますか。」，按提示作答：坐公交车回去。",
+          "explanation": "回应「何で帰りますか。」，按提示作答：坐公交车回去。"
+        }
+      ]
+    },
+    {
+      "code": "starter-06",
+      "version": 1,
+      "title": "第06課　〜を〜ます・誘い",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "点明动作对象，邀请朋友时用ませんか。",
+      "connection": "名词＋を＋动词／动词ませんか",
+      "explanation": "点明动作对象，邀请朋友时用ませんか。 例如「お茶を飲みます。」",
+      "usage": "いっしょに映画を見ませんか。 → いいですね。\n何を買いますか。 → パンを買います。",
+      "commonErrors": "动作发生地点用で，和目的地へ分开。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "パンを食べます。",
+          "chinese": "吃面包。"
+        },
+        {
+          "japanese": "一緒に行きませんか。",
+          "chinese": "一起去吗？"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "パン（　）食べます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "に"
+            },
+            {
+              "id": "B",
+              "text": "で"
+            },
+            {
+              "id": "C",
+              "text": "を"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "パンを食べます。 点明动作对象，邀请朋友时用ませんか。",
+          "explanation": "パンを食べます。 点明动作对象，邀请朋友时用ませんか。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "図書館（　）本を読みます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "で"
+            },
+            {
+              "id": "B",
+              "text": "を"
+            },
+            {
+              "id": "C",
+              "text": "へ"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "図書館で本を読みます。 点明动作对象，邀请朋友时用ませんか。",
+          "explanation": "図書館で本を読みます。 点明动作对象，邀请朋友时用ませんか。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "公園（　）写真を撮ります。",
+          "options": [],
+          "answers": [
+            "で"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "公園で写真を撮ります。 名词＋を＋动词／动词ませんか",
+          "explanation": "公園で写真を撮ります。 名词＋を＋动词／动词ませんか"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "映画（　）見ます。",
+          "options": [],
+          "answers": [
+            "を"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "映画を見ます。 名词＋を＋动词／动词ませんか",
+          "explanation": "映画を見ます。 名词＋を＋动词／动词ませんか"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜食べます → 提出邀请",
+          "options": [],
+          "answers": [
+            "食べませんか",
+            "たべませんか"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "食べます → 提出邀请 → 食べませんか",
+          "explanation": "食べます → 提出邀请 → 食べませんか"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜行きます → 提议一起去",
+          "options": [],
+          "answers": [
+            "行きましょう",
+            "いきましょう"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "行きます → 提议一起去 → 行きましょう",
+          "explanation": "行きます → 提议一起去 → 行きましょう"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🍵｜喝茶。",
+          "options": [],
+          "answers": [
+            "お茶を飲みます",
+            "おちゃをのみます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜を〜ます・誘い」表达“喝茶。” 注意助词和时态。",
+          "explanation": "用「〜を〜ます・誘い」表达“喝茶。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🛒🍎｜买苹果。",
+          "options": [],
+          "answers": [
+            "りんごを買います",
+            "リンゴを買います",
+            "りんごをかいます",
+            "リンゴをかいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜を〜ます・誘い」表达“买苹果。” 注意助词和时态。",
+          "explanation": "用「〜を〜ます・誘い」表达“买苹果。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜いっしょに映画を見ませんか。｜表示赞同，用いい",
+          "options": [],
+          "answers": [
+            "いいですね"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「いっしょに映画を見ませんか。」，按提示作答：表示赞同，用いい。",
+          "explanation": "回应「いっしょに映画を見ませんか。」，按提示作答：表示赞同，用いい。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜何を買いますか。｜买面包",
+          "options": [],
+          "answers": [
+            "パンを買います",
+            "パンをかいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「何を買いますか。」，按提示作答：买面包。",
+          "explanation": "回应「何を買いますか。」，按提示作答：买面包。"
+        }
+      ]
+    },
+    {
+      "code": "starter-07",
+      "version": 1,
+      "title": "第07課　道具と授受",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "说明用什么工具，或礼物在谁和谁之间传递。",
+      "connection": "工具＋で／人＋に＋あげます・もらいます",
+      "explanation": "说明用什么工具，或礼物在谁和谁之间传递。 例如「はさみで紙を切ります。」",
+      "usage": "何で書きますか。 → ペンで書きます。\nもう昼ご飯を食べましたか。 → いいえ、まだです。",
+      "commonErrors": "站在收礼人的角度说もらいます。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "ペンで名前を書きます。",
+          "chinese": "用笔写名字。"
+        },
+        {
+          "japanese": "母に花をあげます。",
+          "chinese": "送花给妈妈。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "はし（　）ご飯を食べます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "と"
+            },
+            {
+              "id": "B",
+              "text": "で"
+            },
+            {
+              "id": "C",
+              "text": "に"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "はしでご飯を食べます。 说明用什么工具，或礼物在谁和谁之间传递。",
+          "explanation": "はしでご飯を食べます。 说明用什么工具，或礼物在谁和谁之间传递。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "先生（　）本をもらいました。",
+          "options": [
+            {
+              "id": "A",
+              "text": "を"
+            },
+            {
+              "id": "B",
+              "text": "で"
+            },
+            {
+              "id": "C",
+              "text": "に"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "先生に本をもらいました。 说明用什么工具，或礼物在谁和谁之间传递。",
+          "explanation": "先生に本をもらいました。 说明用什么工具，或礼物在谁和谁之间传递。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "母（　）花をあげます。",
+          "options": [],
+          "answers": [
+            "に"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "母に花をあげます。 工具＋で／人＋に＋あげます・もらいます",
+          "explanation": "母に花をあげます。 工具＋で／人＋に＋あげます・もらいます"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "日本語（　）手紙を書きます。",
+          "options": [],
+          "answers": [
+            "で"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "日本語で手紙を書きます。 工具＋で／人＋に＋あげます・もらいます",
+          "explanation": "日本語で手紙を書きます。 工具＋で／人＋に＋あげます・もらいます"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜あげます → 过去肯定",
+          "options": [],
+          "answers": [
+            "あげました"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "あげます → 过去肯定 → あげました",
+          "explanation": "あげます → 过去肯定 → あげました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜もらいます → 过去否定",
+          "options": [],
+          "answers": [
+            "もらいませんでした"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "もらいます → 过去否定 → もらいませんでした",
+          "explanation": "もらいます → 过去否定 → もらいませんでした"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜✂️📄｜用剪刀剪纸。",
+          "options": [],
+          "answers": [
+            "はさみで紙を切ります",
+            "はさみでかみをきります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「道具と授受」表达“用剪刀剪纸。” 注意助词和时态。",
+          "explanation": "用「道具と授受」表达“用剪刀剪纸。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🎁👩｜送给妈妈礼物。",
+          "options": [],
+          "answers": [
+            "母にプレゼントをあげます",
+            "ははにプレゼントをあげます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「道具と授受」表达“送给妈妈礼物。” 注意助词和时态。",
+          "explanation": "用「道具と授受」表达“送给妈妈礼物。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜何で書きますか。｜用钢笔写",
+          "options": [],
+          "answers": [
+            "ペンで書きます",
+            "ペンでかきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「何で書きますか。」，按提示作答：用钢笔写。",
+          "explanation": "回应「何で書きますか。」，按提示作答：用钢笔写。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜もう昼ご飯を食べましたか。｜回答还没有",
+          "options": [],
+          "answers": [
+            "いいえ、まだです",
+            "まだです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「もう昼ご飯を食べましたか。」，按提示作答：回答还没有。",
+          "explanation": "回应「もう昼ご飯を食べましたか。」，按提示作答：回答还没有。"
+        }
+      ]
+    },
+    {
+      "code": "starter-08",
+      "version": 1,
+      "title": "第08課　形容詞",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "描述景色、物品和人物特征。",
+      "connection": "い形容词＋名词／な形容词＋な＋名词",
+      "explanation": "描述景色、物品和人物特征。 例如「富士山はきれいです。」",
+      "usage": "町はどうですか。 → とてもにぎやかです。\nどんな店ですか。 → 静かな店です。",
+      "commonErrors": "きれい虽然以い结尾，却属于な形容词。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "この店は静かです。",
+          "chinese": "这家店很安静。"
+        },
+        {
+          "japanese": "赤い花です。",
+          "chinese": "是红色的花。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "静か（　）町です。",
+          "options": [
+            {
+              "id": "A",
+              "text": "な"
+            },
+            {
+              "id": "B",
+              "text": "の"
+            },
+            {
+              "id": "C",
+              "text": "に"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "静かな町です。 描述景色、物品和人物特征。",
+          "explanation": "静かな町です。 描述景色、物品和人物特征。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "（　）花です。",
+          "options": [
+            {
+              "id": "A",
+              "text": "赤く"
+            },
+            {
+              "id": "B",
+              "text": "赤い"
+            },
+            {
+              "id": "C",
+              "text": "赤いな"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "赤い花です。 描述景色、物品和人物特征。",
+          "explanation": "赤い花です。 描述景色、物品和人物特征。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "この部屋は広（　）です。〔肯定〕",
+          "options": [],
+          "answers": [
+            "い"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "この部屋は広いです。〔肯定〕 い形容词＋名词／な形容词＋な＋名词",
+          "explanation": "この部屋は広いです。〔肯定〕 い形容词＋名词／な形容词＋な＋名词"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "きれい（　）公園です。",
+          "options": [],
+          "answers": [
+            "な"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "きれいな公園です。 い形容词＋名词／な形容词＋な＋名词",
+          "explanation": "きれいな公園です。 い形容词＋名词／な形容词＋な＋名词"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜高いです → 否定（ないです）",
+          "options": [],
+          "answers": [
+            "高くないです",
+            "たかくないです"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "高いです → 否定（ないです） → 高くないです",
+          "explanation": "高いです → 否定（ないです） → 高くないです"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜便利です → 否定（じゃ）",
+          "options": [],
+          "answers": [
+            "便利じゃありません",
+            "べんりじゃありません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "便利です → 否定（じゃ） → 便利じゃありません",
+          "explanation": "便利です → 否定（じゃ） → 便利じゃありません"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🗻✨｜富士山很漂亮。",
+          "options": [],
+          "answers": [
+            "富士山はきれいです",
+            "ふじさんはきれいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「形容詞」表达“富士山很漂亮。” 注意助词和时态。",
+          "explanation": "用「形容詞」表达“富士山很漂亮。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜☕🔥｜这杯咖啡很烫。",
+          "options": [],
+          "answers": [
+            "このコーヒーは熱いです",
+            "このコーヒーはあついです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「形容詞」表达“这杯咖啡很烫。” 注意助词和时态。",
+          "explanation": "用「形容詞」表达“这杯咖啡很烫。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜町はどうですか。｜说很热闹，用とても",
+          "options": [],
+          "answers": [
+            "とてもにぎやかです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「町はどうですか。」，按提示作答：说很热闹，用とても。",
+          "explanation": "回应「町はどうですか。」，按提示作答：说很热闹，用とても。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜どんな店ですか。｜安静的店",
+          "options": [],
+          "answers": [
+            "静かな店です",
+            "しずかなみせです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「どんな店ですか。」，按提示作答：安静的店。",
+          "explanation": "回应「どんな店ですか。」，按提示作答：安静的店。"
+        }
+      ]
+    },
+    {
+      "code": "starter-09",
+      "version": 1,
+      "title": "第09課　好き・わかります",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "表达喜好和理解程度，说明原因时在句尾加から。",
+      "connection": "对象＋が＋好きです／わかります",
+      "explanation": "表达喜好和理解程度，说明原因时在句尾加から。 例如「サッカーが好きです。」",
+      "usage": "どんな音楽が好きですか。 → ジャズが好きです。\n英語がわかりますか。 → 少しわかります。",
+      "commonErrors": "「好き」是な形容词，注意对象助词が。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "猫が好きです。",
+          "chinese": "喜欢猫。"
+        },
+        {
+          "japanese": "日本語が少しわかります。",
+          "chinese": "懂一点日语。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "音楽（　）好きです。",
+          "options": [
+            {
+              "id": "A",
+              "text": "で"
+            },
+            {
+              "id": "B",
+              "text": "に"
+            },
+            {
+              "id": "C",
+              "text": "が"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "音楽が好きです。 表达喜好和理解程度，说明原因时在句尾加から。",
+          "explanation": "音楽が好きです。 表达喜好和理解程度，说明原因时在句尾加から。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "時間がありません（　）、行きません。",
+          "options": [
+            {
+              "id": "A",
+              "text": "から"
+            },
+            {
+              "id": "B",
+              "text": "まで"
+            },
+            {
+              "id": "C",
+              "text": "だけ"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "時間がありませんから、行きません。 表达喜好和理解程度，说明原因时在句尾加から。",
+          "explanation": "時間がありませんから、行きません。 表达喜好和理解程度，说明原因时在句尾加から。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "日本語（　）わかります。",
+          "options": [],
+          "answers": [
+            "が"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "日本語がわかります。 对象＋が＋好きです／わかります",
+          "explanation": "日本語がわかります。 对象＋が＋好きです／わかります"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "歌（　）上手です。",
+          "options": [],
+          "answers": [
+            "が"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "歌が上手です。 对象＋が＋好きです／わかります",
+          "explanation": "歌が上手です。 对象＋が＋好きです／わかります"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜好きです → 否定（じゃ）",
+          "options": [],
+          "answers": [
+            "好きじゃありません",
+            "すきじゃありません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "好きです → 否定（じゃ） → 好きじゃありません",
+          "explanation": "好きです → 否定（じゃ） → 好きじゃありません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜わかります → 否定",
+          "options": [],
+          "answers": [
+            "わかりません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "わかります → 否定 → わかりません",
+          "explanation": "わかります → 否定 → わかりません"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜⚽❤️｜喜欢足球。",
+          "options": [],
+          "answers": [
+            "サッカーが好きです",
+            "サッカーがすきです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「好き・わかります」表达“喜欢足球。” 注意助词和时态。",
+          "explanation": "用「好き・わかります」表达“喜欢足球。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🎹👏｜小林先生擅长钢琴。",
+          "options": [],
+          "answers": [
+            "小林さんはピアノが上手です",
+            "こばやしさんはピアノがじょうずです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「好き・わかります」表达“小林先生擅长钢琴。” 注意助词和时态。",
+          "explanation": "用「好き・わかります」表达“小林先生擅长钢琴。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜どんな音楽が好きですか。｜喜欢爵士乐",
+          "options": [],
+          "answers": [
+            "ジャズが好きです",
+            "ジャズがすきです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「どんな音楽が好きですか。」，按提示作答：喜欢爵士乐。",
+          "explanation": "回应「どんな音楽が好きですか。」，按提示作答：喜欢爵士乐。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜英語がわかりますか。｜懂一点",
+          "options": [],
+          "answers": [
+            "少しわかります",
+            "すこしわかります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「英語がわかりますか。」，按提示作答：懂一点。",
+          "explanation": "回应「英語がわかりますか。」，按提示作答：懂一点。"
+        }
+      ]
+    },
+    {
+      "code": "starter-10",
+      "version": 1,
+      "title": "第10課　あります・います",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "说明某个位置有什么，动物和人用います。",
+      "connection": "地点＋に＋名词＋が＋あります／います",
+      "explanation": "说明某个位置有什么，动物和人用います。 例如「木の下に猫がいます。」",
+      "usage": "猫はどこにいますか。 → 椅子の下にいます。\n近くに銀行がありますか。 → はい、あります。",
+      "commonErrors": "动作地点用で，存在地点用に。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "庭に犬がいます。",
+          "chinese": "院子里有狗。"
+        },
+        {
+          "japanese": "机の上に本があります。",
+          "chinese": "桌上有书。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "庭に犬が（　）。",
+          "options": [
+            {
+              "id": "A",
+              "text": "です"
+            },
+            {
+              "id": "B",
+              "text": "います"
+            },
+            {
+              "id": "C",
+              "text": "あります"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "庭に犬がいます。 说明某个位置有什么，动物和人用います。",
+          "explanation": "庭に犬がいます。 说明某个位置有什么，动物和人用います。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "駅の前に店が（　）。",
+          "options": [
+            {
+              "id": "A",
+              "text": "います"
+            },
+            {
+              "id": "B",
+              "text": "します"
+            },
+            {
+              "id": "C",
+              "text": "あります"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "駅の前に店があります。 说明某个位置有什么，动物和人用います。",
+          "explanation": "駅の前に店があります。 说明某个位置有什么，动物和人用います。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "机の上（　）本があります。",
+          "options": [],
+          "answers": [
+            "に"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "机の上に本があります。 地点＋に＋名词＋が＋あります／います",
+          "explanation": "机の上に本があります。 地点＋に＋名词＋が＋あります／います"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "部屋にだれ（　）いますか。",
+          "options": [],
+          "answers": [
+            "が"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "部屋にだれがいますか。 地点＋に＋名词＋が＋あります／います",
+          "explanation": "部屋にだれがいますか。 地点＋に＋名词＋が＋あります／います"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜います → 过去肯定",
+          "options": [],
+          "answers": [
+            "いました"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "います → 过去肯定 → いました",
+          "explanation": "います → 过去肯定 → いました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜あります → 否定",
+          "options": [],
+          "answers": [
+            "ありません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "あります → 否定 → ありません",
+          "explanation": "あります → 否定 → ありません"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🌳🐈｜树下有猫。",
+          "options": [],
+          "answers": [
+            "木の下に猫がいます",
+            "きのしたにねこがいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「あります・います」表达“树下有猫。” 注意助词和时态。",
+          "explanation": "用「あります・います」表达“树下有猫。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜📦🔑｜箱子里有钥匙。",
+          "options": [],
+          "answers": [
+            "箱の中にかぎがあります",
+            "箱の中に鍵があります",
+            "はこのなかにかぎがあります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「あります・います」表达“箱子里有钥匙。” 注意助词和时态。",
+          "explanation": "用「あります・います」表达“箱子里有钥匙。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜猫はどこにいますか。｜在椅子下面",
+          "options": [],
+          "answers": [
+            "椅子の下にいます",
+            "いすのしたにいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「猫はどこにいますか。」，按提示作答：在椅子下面。",
+          "explanation": "回应「猫はどこにいますか。」，按提示作答：在椅子下面。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜近くに銀行がありますか。｜肯定，简单回答",
+          "options": [],
+          "answers": [
+            "はい、あります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「近くに銀行がありますか。」，按提示作答：肯定，简单回答。",
+          "explanation": "回应「近くに銀行がありますか。」，按提示作答：肯定，简单回答。"
+        }
+      ]
+    },
+    {
+      "code": "starter-11",
+      "version": 1,
+      "title": "第11課　数え方・〜をください",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "点单时把数量放在助词之后，按物品选择量词。",
+      "connection": "名词＋を＋数量＋ください",
+      "explanation": "点单时把数量放在助词之后，按物品选择量词。 例如「コーヒーを二杯ください。」",
+      "usage": "ご注文は？ → ケーキを一つください。\nほかに何か？ → 水をください。",
+      "commonErrors": "一人、二人读作ひとり、ふたり。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "パンを二つください。",
+          "chinese": "请给我两个面包。"
+        },
+        {
+          "japanese": "学生が三人います。",
+          "chinese": "有三名学生。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "りんごを（　）ください。〔两个〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "二つ"
+            },
+            {
+              "id": "B",
+              "text": "二人"
+            },
+            {
+              "id": "C",
+              "text": "二枚"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "りんごを二つください。〔两个〕 点单时把数量放在助词之后，按物品选择量词。",
+          "explanation": "りんごを二つください。〔两个〕 点单时把数量放在助词之后，按物品选择量词。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "学生が三（　）います。",
+          "options": [
+            {
+              "id": "A",
+              "text": "台"
+            },
+            {
+              "id": "B",
+              "text": "人"
+            },
+            {
+              "id": "C",
+              "text": "冊"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "学生が三人います。 点单时把数量放在助词之后，按物品选择量词。",
+          "explanation": "学生が三人います。 点单时把数量放在助词之后，按物品选择量词。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "紙を三（　）ください。",
+          "options": [],
+          "answers": [
+            "枚"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "紙を三枚ください。 名词＋を＋数量＋ください",
+          "explanation": "紙を三枚ください。 名词＋を＋数量＋ください"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "車が二（　）あります。",
+          "options": [],
+          "answers": [
+            "台"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "車が二台あります。 名词＋を＋数量＋ください",
+          "explanation": "車が二台あります。 名词＋を＋数量＋ください"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜一つ → 平假名",
+          "options": [],
+          "answers": [
+            "ひとつ"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "一つ → 平假名 → ひとつ",
+          "explanation": "一つ → 平假名 → ひとつ"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜二人 → 平假名",
+          "options": [],
+          "answers": [
+            "ふたり"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "二人 → 平假名 → ふたり",
+          "explanation": "二人 → 平假名 → ふたり"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜☕☕｜请给我两杯咖啡。",
+          "options": [],
+          "answers": [
+            "コーヒーを二杯ください",
+            "コーヒーを2杯ください",
+            "コーヒーをにはいください"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「数え方・〜をください」表达“请给我两杯咖啡。” 注意助词和时态。",
+          "explanation": "用「数え方・〜をください」表达“请给我两杯咖啡。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🍎🍎🍎｜请给我三个苹果。",
+          "options": [],
+          "answers": [
+            "りんごを三つください",
+            "リンゴを3つください",
+            "りんごをみっつください"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「数え方・〜をください」表达“请给我三个苹果。” 注意助词和时态。",
+          "explanation": "用「数え方・〜をください」表达“请给我三个苹果。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜ご注文は？｜要一份蛋糕，用一つ",
+          "options": [],
+          "answers": [
+            "ケーキを一つください",
+            "ケーキを1つください",
+            "ケーキをひとつください"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「ご注文は？」，按提示作答：要一份蛋糕，用一つ。",
+          "explanation": "回应「ご注文は？」，按提示作答：要一份蛋糕，用一つ。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜ほかに何か？｜请给我水",
+          "options": [],
+          "answers": [
+            "水をください",
+            "お水をください",
+            "みずをください",
+            "おみずをください"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「ほかに何か？」，按提示作答：请给我水。",
+          "explanation": "回应「ほかに何か？」，按提示作答：请给我水。"
+        }
+      ]
+    },
+    {
+      "code": "starter-12",
+      "version": 1,
+      "title": "第12課　過去と比較",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "回顾过去的感受，比较两项事物或说出最喜欢的一项。",
+      "connection": "名词より＋形容词／范围で＋一番",
+      "explanation": "回顾过去的感受，比较两项事物或说出最喜欢的一项。 例如「昨日は雨でした。」",
+      "usage": "旅行はどうでしたか。 → とても楽しかったです。\n犬と猫とどちらが好きですか。 → 猫のほうが好きです。",
+      "commonErrors": "い形容词过去式要变成かった，不能直接加でした。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "昨日は暑かったです。",
+          "chinese": "昨天很热。"
+        },
+        {
+          "japanese": "夏は春より暑いです。",
+          "chinese": "夏天比春天热。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "昨日は（　）です。〔冷〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "寒いでした"
+            },
+            {
+              "id": "B",
+              "text": "寒く"
+            },
+            {
+              "id": "C",
+              "text": "寒かった"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "昨日は寒かったです。〔冷〕 回顾过去的感受，比较两项事物或说出最喜欢的一项。",
+          "explanation": "昨日は寒かったです。〔冷〕 回顾过去的感受，比较两项事物或说出最喜欢的一项。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "果物で何が（　）好きですか。〔最〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "一番"
+            },
+            {
+              "id": "B",
+              "text": "より"
+            },
+            {
+              "id": "C",
+              "text": "どちら"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "果物で何が一番好きですか。〔最〕 回顾过去的感受，比较两项事物或说出最喜欢的一项。",
+          "explanation": "果物で何が一番好きですか。〔最〕 回顾过去的感受，比较两项事物或说出最喜欢的一项。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "夏は春（　）暑いです。",
+          "options": [],
+          "answers": [
+            "より"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "夏は春より暑いです。 名词より＋形容词／范围で＋一番",
+          "explanation": "夏は春より暑いです。 名词より＋形容词／范围で＋一番"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "先週は暇（　）。〔过去肯定〕",
+          "options": [],
+          "answers": [
+            "でした"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "先週は暇でした。〔过去肯定〕 名词より＋形容词／范围で＋一番",
+          "explanation": "先週は暇でした。〔过去肯定〕 名词より＋形容词／范围で＋一番"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜楽しいです → 过去肯定",
+          "options": [],
+          "answers": [
+            "楽しかったです",
+            "たのしかったです"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "楽しいです → 过去肯定 → 楽しかったです",
+          "explanation": "楽しいです → 过去肯定 → 楽しかったです"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜いいです → 过去肯定",
+          "options": [],
+          "answers": [
+            "よかったです"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "いいです → 过去肯定 → よかったです",
+          "explanation": "いいです → 过去肯定 → よかったです"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🌧️📅｜昨天是雨天。",
+          "options": [],
+          "answers": [
+            "昨日は雨でした",
+            "きのうはあめでした"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「過去と比較」表达“昨天是雨天。” 注意助词和时态。",
+          "explanation": "用「過去と比較」表达“昨天是雨天。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🚄🚲｜新干线比自行车快。",
+          "options": [],
+          "answers": [
+            "新幹線は自転車より速いです",
+            "しんかんせんはじてんしゃよりはやいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「過去と比較」表达“新干线比自行车快。” 注意助词和时态。",
+          "explanation": "用「過去と比較」表达“新干线比自行车快。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜旅行はどうでしたか。｜很开心，用とても",
+          "options": [],
+          "answers": [
+            "とても楽しかったです",
+            "とてもたのしかったです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「旅行はどうでしたか。」，按提示作答：很开心，用とても。",
+          "explanation": "回应「旅行はどうでしたか。」，按提示作答：很开心，用とても。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜犬と猫とどちらが好きですか。｜更喜欢猫，用ほう",
+          "options": [],
+          "answers": [
+            "猫のほうが好きです",
+            "猫の方が好きです",
+            "ねこのほうがすきです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「犬と猫とどちらが好きですか。」，按提示作答：更喜欢猫，用ほう。",
+          "explanation": "回应「犬と猫とどちらが好きですか。」，按提示作答：更喜欢猫，用ほう。"
+        }
+      ]
+    },
+    {
+      "code": "starter-13",
+      "version": 1,
+      "title": "第13課　〜たいです・目的",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "说出愿望，或说明外出的目的。",
+      "connection": "动词ます形去ます＋たいです／に行きます",
+      "explanation": "说出愿望，或说明外出的目的。 例如「ラーメンが食べたいです。」",
+      "usage": "何が飲みたいですか。 → お茶が飲みたいです。\n週末は何をしたいですか。 → 映画を見たいです。",
+      "commonErrors": "想要物品用欲しい，想做动作才用たい。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "海で泳ぎたいです。",
+          "chinese": "想在海里游泳。"
+        },
+        {
+          "japanese": "本を買いに行きます。",
+          "chinese": "去买书。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "寿司が（　）です。〔想吃〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "食べますたい"
+            },
+            {
+              "id": "B",
+              "text": "食べたい"
+            },
+            {
+              "id": "C",
+              "text": "食べるたい"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "寿司が食べたいです。〔想吃〕 说出愿望，或说明外出的目的。",
+          "explanation": "寿司が食べたいです。〔想吃〕 说出愿望，或说明外出的目的。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "新しい靴が（　）です。〔想要〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "たい"
+            },
+            {
+              "id": "B",
+              "text": "ほしな"
+            },
+            {
+              "id": "C",
+              "text": "欲しい"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "新しい靴が欲しいです。〔想要〕 说出愿望，或说明外出的目的。",
+          "explanation": "新しい靴が欲しいです。〔想要〕 说出愿望，或说明外出的目的。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "本を買い（　）行きます。",
+          "options": [],
+          "answers": [
+            "に"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "本を買いに行きます。 动词ます形去ます＋たいです／に行きます",
+          "explanation": "本を買いに行きます。 动词ます形去ます＋たいです／に行きます"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "映画を見（　）です。〔想〕",
+          "options": [],
+          "answers": [
+            "たい"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "映画を見たいです。〔想〕 动词ます形去ます＋たいです／に行きます",
+          "explanation": "映画を見たいです。〔想〕 动词ます形去ます＋たいです／に行きます"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜泳ぎます → 想做（敬体）",
+          "options": [],
+          "answers": [
+            "泳ぎたいです",
+            "およぎたいです"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "泳ぎます → 想做（敬体） → 泳ぎたいです",
+          "explanation": "泳ぎます → 想做（敬体） → 泳ぎたいです"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜行きたいです → 否定（ないです）",
+          "options": [],
+          "answers": [
+            "行きたくないです",
+            "いきたくないです"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "行きたいです → 否定（ないです） → 行きたくないです",
+          "explanation": "行きたいです → 否定（ないです） → 行きたくないです"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🍜💭｜想吃拉面。",
+          "options": [],
+          "answers": [
+            "ラーメンが食べたいです",
+            "ラーメンを食べたいです",
+            "ラーメンがたべたいです",
+            "ラーメンをたべたいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜たいです・目的」表达“想吃拉面。” 注意助词和时态。",
+          "explanation": "用「〜たいです・目的」表达“想吃拉面。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜📷🛍️｜去买相机。",
+          "options": [],
+          "answers": [
+            "カメラを買いに行きます",
+            "カメラをかいにいきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜たいです・目的」表达“去买相机。” 注意助词和时态。",
+          "explanation": "用「〜たいです・目的」表达“去买相机。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜何が飲みたいですか。｜想喝茶",
+          "options": [],
+          "answers": [
+            "お茶が飲みたいです",
+            "お茶を飲みたいです",
+            "おちゃがのみたいです",
+            "おちゃをのみたいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「何が飲みたいですか。」，按提示作答：想喝茶。",
+          "explanation": "回应「何が飲みたいですか。」，按提示作答：想喝茶。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜週末は何をしたいですか。｜想看电影",
+          "options": [],
+          "answers": [
+            "映画を見たいです",
+            "映画が見たいです",
+            "えいがをみたいです",
+            "えいががみたいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「週末は何をしたいですか。」，按提示作答：想看电影。",
+          "explanation": "回应「週末は何をしたいですか。」，按提示作答：想看电影。"
+        }
+      ]
+    },
+    {
+      "code": "starter-14",
+      "version": 1,
+      "title": "第14課　て形・〜てください",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "请求他人做事，或描述正在发生的动作。",
+      "connection": "动词て形＋ください／います",
+      "explanation": "请求他人做事，或描述正在发生的动作。 例如「ドアを閉めてください。」",
+      "usage": "何をしていますか。 → 本を読んでいます。\n手伝いましょうか。 → はい、お願いします。",
+      "commonErrors": "行きます的て形是行って。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "ちょっと待ってください。",
+          "chinese": "请等一下。"
+        },
+        {
+          "japanese": "今、テレビを見ています。",
+          "chinese": "现在正在看电视。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "窓を（　）ください。",
+          "options": [
+            {
+              "id": "A",
+              "text": "開けて"
+            },
+            {
+              "id": "B",
+              "text": "開ける"
+            },
+            {
+              "id": "C",
+              "text": "開けます"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "窓を開けてください。 请求他人做事，或描述正在发生的动作。",
+          "explanation": "窓を開けてください。 请求他人做事，或描述正在发生的动作。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "今、音楽を（　）います。",
+          "options": [
+            {
+              "id": "A",
+              "text": "聞く"
+            },
+            {
+              "id": "B",
+              "text": "聞いて"
+            },
+            {
+              "id": "C",
+              "text": "聞き"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "今、音楽を聞いています。 请求他人做事，或描述正在发生的动作。",
+          "explanation": "今、音楽を聞いています。 请求他人做事，或描述正在发生的动作。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "今、雨が降って（　）。〔敬体肯定〕",
+          "options": [],
+          "answers": [
+            "います"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "今、雨が降っています。〔敬体肯定〕 动词て形＋ください／います",
+          "explanation": "今、雨が降っています。〔敬体肯定〕 动词て形＋ください／います"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "ちょっと待っ（　）ください。",
+          "options": [],
+          "answers": [
+            "て"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "ちょっと待ってください。 动词て形＋ください／います",
+          "explanation": "ちょっと待ってください。 动词て形＋ください／います"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜書きます → て形",
+          "options": [],
+          "answers": [
+            "書いて",
+            "かいて"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "書きます → て形 → 書いて",
+          "explanation": "書きます → て形 → 書いて"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜読みます → て形",
+          "options": [],
+          "answers": [
+            "読んで",
+            "よんで"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "読みます → て形 → 読んで",
+          "explanation": "読みます → て形 → 読んで"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🚪🔒｜请关门。",
+          "options": [],
+          "answers": [
+            "ドアを閉めてください",
+            "ドアをしめてください"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「て形・〜てください」表达“请关门。” 注意助词和时态。",
+          "explanation": "用「て形・〜てください」表达“请关门。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜📞💬｜正在打电话。",
+          "options": [],
+          "answers": [
+            "電話をかけています",
+            "電話をしています",
+            "でんわをかけています",
+            "でんわをしています"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「て形・〜てください」表达“正在打电话。” 注意助词和时态。",
+          "explanation": "用「て形・〜てください」表达“正在打电话。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜何をしていますか。｜正在读书",
+          "options": [],
+          "answers": [
+            "本を読んでいます",
+            "ほんをよんでいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「何をしていますか。」，按提示作答：正在读书。",
+          "explanation": "回应「何をしていますか。」，按提示作答：正在读书。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜手伝いましょうか。｜拜托对方，用お願いします",
+          "options": [],
+          "answers": [
+            "はい、お願いします",
+            "お願いします",
+            "はい、おねがいします",
+            "おねがいします"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「手伝いましょうか。」，按提示作答：拜托对方，用お願いします。",
+          "explanation": "回应「手伝いましょうか。」，按提示作答：拜托对方，用お願いします。"
+        }
+      ]
+    },
+    {
+      "code": "starter-15",
+      "version": 1,
+      "title": "第15課　許可と禁止",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "进入新场所时询问许可，或向他人说明规则。",
+      "connection": "动词て形＋もいいですか／はいけません",
+      "explanation": "进入新场所时询问许可，或向他人说明规则。 例如「ここで写真を撮ってもいいですか？」",
+      "usage": "この椅子は空いていますよ。 → 座ってもいいですか。\n窓を開けてもいいですか。 → はい、どうぞ。",
+      "commonErrors": "禁止表达中的は读作わ。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "入ってもいいですか。",
+          "chinese": "可以进去吗？"
+        },
+        {
+          "japanese": "ここで食べてはいけません。",
+          "chinese": "不可以在这里吃东西。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "ここで写真を（　）もいいですか。",
+          "options": [
+            {
+              "id": "A",
+              "text": "撮る"
+            },
+            {
+              "id": "B",
+              "text": "撮り"
+            },
+            {
+              "id": "C",
+              "text": "撮って"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "ここで写真を撮ってもいいですか。 进入新场所时询问许可，或向他人说明规则。",
+          "explanation": "ここで写真を撮ってもいいですか。 进入新场所时询问许可，或向他人说明规则。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "中に入って（　）いいですか。",
+          "options": [
+            {
+              "id": "A",
+              "text": "も"
+            },
+            {
+              "id": "B",
+              "text": "を"
+            },
+            {
+              "id": "C",
+              "text": "が"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "中に入ってもいいですか。 进入新场所时询问许可，或向他人说明规则。",
+          "explanation": "中に入ってもいいですか。 进入新场所时询问许可，或向他人说明规则。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "ここで吸って（　）いけません。",
+          "options": [],
+          "answers": [
+            "は"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "ここで吸ってはいけません。 动词て形＋もいいですか／はいけません",
+          "explanation": "ここで吸ってはいけません。 动词て形＋もいいですか／はいけません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "食べてはいけ（　）。",
+          "options": [],
+          "answers": [
+            "ません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "食べてはいけません。 动词て形＋もいいですか／はいけません",
+          "explanation": "食べてはいけません。 动词て形＋もいいですか／はいけません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜座ります → 询问许可",
+          "options": [],
+          "answers": [
+            "座ってもいいですか",
+            "すわってもいいですか"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "座ります → 询问许可 → 座ってもいいですか",
+          "explanation": "座ります → 询问许可 → 座ってもいいですか"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜使います → 禁止",
+          "options": [],
+          "answers": [
+            "使ってはいけません",
+            "つかってはいけません"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "使います → 禁止 → 使ってはいけません",
+          "explanation": "使います → 禁止 → 使ってはいけません"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜📷❓｜可以在这里拍照吗？",
+          "options": [],
+          "answers": [
+            "ここで写真を撮ってもいいですか",
+            "ここでしゃしんをとってもいいですか"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「許可と禁止」表达“可以在这里拍照吗？” 注意助词和时态。",
+          "explanation": "用「許可と禁止」表达“可以在这里拍照吗？” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🚭｜禁止吸烟。",
+          "options": [],
+          "answers": [
+            "たばこを吸ってはいけません",
+            "タバコを吸ってはいけません",
+            "たばこをすってはいけません",
+            "タバコをすってはいけません"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「許可と禁止」表达“禁止吸烟。” 注意助词和时态。",
+          "explanation": "用「許可と禁止」表达“禁止吸烟。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜この椅子は空いていますよ。｜问可以坐吗",
+          "options": [],
+          "answers": [
+            "座ってもいいですか",
+            "すわってもいいですか"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「この椅子は空いていますよ。」，按提示作答：问可以坐吗。",
+          "explanation": "回应「この椅子は空いていますよ。」，按提示作答：问可以坐吗。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜窓を開けてもいいですか。｜同意，用どうぞ",
+          "options": [],
+          "answers": [
+            "はい、どうぞ",
+            "どうぞ"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「窓を開けてもいいですか。」，按提示作答：同意，用どうぞ。",
+          "explanation": "回应「窓を開けてもいいですか。」，按提示作答：同意，用どうぞ。"
+        }
+      ]
+    },
+    {
+      "code": "starter-16",
+      "version": 1,
+      "title": "第16課　動作の順序・接続",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "介绍一天的活动顺序，或把两种特征连起来。",
+      "connection": "て形＋から／い形容词去い＋くて／な形容词＋で",
+      "explanation": "介绍一天的活动顺序，或把两种特征连起来。 例如「ご飯を食べてから学校へ行きます。」",
+      "usage": "朝、まず何をしますか。 → 顔を洗って朝ご飯を食べます。\nホテルはどうですか。 → 静かで便利です。",
+      "commonErrors": "てから强调先后顺序，から前不要用ます。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "手を洗ってから食べます。",
+          "chinese": "洗完手再吃。"
+        },
+        {
+          "japanese": "この店は安くて便利です。",
+          "chinese": "这家店便宜又方便。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "朝ご飯を（　）から、出かけます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "食べた"
+            },
+            {
+              "id": "B",
+              "text": "食べて"
+            },
+            {
+              "id": "C",
+              "text": "食べる"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "朝ご飯を食べてから、出かけます。 介绍一天的活动顺序，或把两种特征连起来。",
+          "explanation": "朝ご飯を食べてから、出かけます。 介绍一天的活动顺序，或把两种特征连起来。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "この町は（　）、便利です。",
+          "options": [
+            {
+              "id": "A",
+              "text": "静かくて"
+            },
+            {
+              "id": "B",
+              "text": "静かなで"
+            },
+            {
+              "id": "C",
+              "text": "静かで"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "この町は静かで、便利です。 介绍一天的活动顺序，或把两种特征连起来。",
+          "explanation": "この町は静かで、便利です。 介绍一天的活动顺序，或把两种特征连起来。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "シャワーを浴びて（　）、寝ます。",
+          "options": [],
+          "answers": [
+            "から"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "シャワーを浴びてから、寝ます。 て形＋から／い形容词去い＋くて／な形容词＋で",
+          "explanation": "シャワーを浴びてから、寝ます。 て形＋から／い形容词去い＋くて／な形容词＋で"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "この店は安（　）、おいしいです。",
+          "options": [],
+          "answers": [
+            "くて"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "この店は安くて、おいしいです。 て形＋から／い形容词去い＋くて／な形容词＋で",
+          "explanation": "この店は安くて、おいしいです。 て形＋から／い形容词去い＋くて／な形容词＋で"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜起きます → て形＋から",
+          "options": [],
+          "answers": [
+            "起きてから",
+            "おきてから"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "起きます → て形＋から → 起きてから",
+          "explanation": "起きます → て形＋から → 起きてから"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜広い → 连接形式",
+          "options": [],
+          "answers": [
+            "広くて",
+            "ひろくて"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "広い → 连接形式 → 広くて",
+          "explanation": "広い → 连接形式 → 広くて"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🍚➡️🏫｜吃完饭再去学校。",
+          "options": [],
+          "answers": [
+            "ご飯を食べてから学校へ行きます",
+            "ご飯を食べてから学校に行きます",
+            "ごはんをたべてからがっこうへいきます",
+            "ごはんをたべてからがっこうにいきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「動作の順序・接続」表达“吃完饭再去学校。” 注意助词和时态。",
+          "explanation": "用「動作の順序・接続」表达“吃完饭再去学校。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🏡🌟｜这间房间宽敞又干净。",
+          "options": [],
+          "answers": [
+            "この部屋は広くてきれいです",
+            "このへやはひろくてきれいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「動作の順序・接続」表达“这间房间宽敞又干净。” 注意助词和时态。",
+          "explanation": "用「動作の順序・接続」表达“这间房间宽敞又干净。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜朝、まず何をしますか。｜洗脸再吃早饭，用て形连接",
+          "options": [],
+          "answers": [
+            "顔を洗って朝ご飯を食べます",
+            "かおをあらってあさごはんをたべます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「朝、まず何をしますか。」，按提示作答：洗脸再吃早饭，用て形连接。",
+          "explanation": "回应「朝、まず何をしますか。」，按提示作答：洗脸再吃早饭，用て形连接。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜ホテルはどうですか。｜安静又方便",
+          "options": [],
+          "answers": [
+            "静かで便利です",
+            "しずかでべんりです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「ホテルはどうですか。」，按提示作答：安静又方便。",
+          "explanation": "回应「ホテルはどうですか。」，按提示作答：安静又方便。"
+        }
+      ]
+    },
+    {
+      "code": "starter-17",
+      "version": 1,
+      "title": "第17課　ない形・義務",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "提出否定请求，区分必须做和不必做的事。",
+      "connection": "ない形＋でください／去ない＋なければなりません",
+      "explanation": "提出否定请求，区分必须做和不必做的事。 例如「写真を撮らないでください。」",
+      "usage": "明日も来ますか。 → 来なければなりません。\n靴を脱ぎますか。 → 脱がなくてもいいです。",
+      "commonErrors": "一类动词う变わ再加ない，如買わない。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "ここに書かないでください。",
+          "chinese": "请不要写在这里。"
+        },
+        {
+          "japanese": "今日は来なくてもいいです。",
+          "chinese": "今天可以不来。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "ここに（　）ください。〔不要写〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "書かないで"
+            },
+            {
+              "id": "B",
+              "text": "書いて"
+            },
+            {
+              "id": "C",
+              "text": "書かなく"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "ここに書かないでください。〔不要写〕 提出否定请求，区分必须做和不必做的事。",
+          "explanation": "ここに書かないでください。〔不要写〕 提出否定请求，区分必须做和不必做的事。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "明日は来（　）もいいです。〔不必〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "ない"
+            },
+            {
+              "id": "B",
+              "text": "なくて"
+            },
+            {
+              "id": "C",
+              "text": "ないで"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "明日は来なくてもいいです。〔不必〕 提出否定请求，区分必须做和不必做的事。",
+          "explanation": "明日は来なくてもいいです。〔不必〕 提出否定请求，区分必须做和不必做的事。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "薬を飲ま（　）ばなりません。",
+          "options": [],
+          "answers": [
+            "なけれ"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "薬を飲まなければなりません。 ない形＋でください／去ない＋なければなりません",
+          "explanation": "薬を飲まなければなりません。 ない形＋でください／去ない＋なければなりません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "入らない（　）ください。",
+          "options": [],
+          "answers": [
+            "で"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "入らないでください。 ない形＋でください／去ない＋なければなりません",
+          "explanation": "入らないでください。 ない形＋でください／去ない＋なければなりません"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜行きます → ない形",
+          "options": [],
+          "answers": [
+            "行かない",
+            "いかない"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "行きます → ない形 → 行かない",
+          "explanation": "行きます → ない形 → 行かない"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜買います → ない形",
+          "options": [],
+          "answers": [
+            "買わない",
+            "かわない"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "買います → ない形 → 買わない",
+          "explanation": "買います → ない形 → 買わない"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🚫📷｜请不要拍照。",
+          "options": [],
+          "answers": [
+            "写真を撮らないでください",
+            "しゃしんをとらないでください"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「ない形・義務」表达“请不要拍照。” 注意助词和时态。",
+          "explanation": "用「ない形・義務」表达“请不要拍照。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜💊❗｜必须吃药。",
+          "options": [],
+          "answers": [
+            "薬を飲まなければなりません",
+            "くすりをのまなければなりません"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「ない形・義務」表达“必须吃药。” 注意助词和时态。",
+          "explanation": "用「ない形・義務」表达“必须吃药。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜明日も来ますか。｜说必须来",
+          "options": [],
+          "answers": [
+            "来なければなりません",
+            "こなければなりません"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「明日も来ますか。」，按提示作答：说必须来。",
+          "explanation": "回应「明日も来ますか。」，按提示作答：说必须来。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜靴を脱ぎますか。｜不用脱",
+          "options": [],
+          "answers": [
+            "脱がなくてもいいです",
+            "ぬがなくてもいいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「靴を脱ぎますか。」，按提示作答：不用脱。",
+          "explanation": "回应「靴を脱ぎますか。」，按提示作答：不用脱。"
+        }
+      ]
+    },
+    {
+      "code": "starter-18",
+      "version": 1,
+      "title": "第18課　辞書形・能力",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "谈论技能、爱好及做某事之前的准备。",
+      "connection": "辞书形＋ことができます／前に",
+      "explanation": "谈论技能、爱好及做某事之前的准备。 例如「泳ぐことができます。」",
+      "usage": "趣味は何ですか。 → 本を読むことです。\n運転ができますか。 → いいえ、できません。",
+      "commonErrors": "动词前接前に时用辞书形，名词用の前に。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "漢字を読むことができます。",
+          "chinese": "能读汉字。"
+        },
+        {
+          "japanese": "寝る前に本を読みます。",
+          "chinese": "睡前看书。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "漢字を（　）ことができます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "読み"
+            },
+            {
+              "id": "B",
+              "text": "読んで"
+            },
+            {
+              "id": "C",
+              "text": "読む"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "漢字を読むことができます。 谈论技能、爱好及做某事之前的准备。",
+          "explanation": "漢字を読むことができます。 谈论技能、爱好及做某事之前的准备。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "趣味は写真を（　）ことです。",
+          "options": [
+            {
+              "id": "A",
+              "text": "撮る"
+            },
+            {
+              "id": "B",
+              "text": "撮り"
+            },
+            {
+              "id": "C",
+              "text": "撮って"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "趣味は写真を撮ることです。 谈论技能、爱好及做某事之前的准备。",
+          "explanation": "趣味は写真を撮ることです。 谈论技能、爱好及做某事之前的准备。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "寝る（　）に歯を磨きます。",
+          "options": [],
+          "answers": [
+            "前",
+            "まえ"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "寝る前に歯を磨きます。 辞书形＋ことができます／前に",
+          "explanation": "寝る前に歯を磨きます。 辞书形＋ことができます／前に"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "食事（　）前に手を洗います。",
+          "options": [],
+          "answers": [
+            "の"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "食事の前に手を洗います。 辞书形＋ことができます／前に",
+          "explanation": "食事の前に手を洗います。 辞书形＋ことができます／前に"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜泳ぎます → 辞书形",
+          "options": [],
+          "answers": [
+            "泳ぐ",
+            "およぐ"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "泳ぎます → 辞书形 → 泳ぐ",
+          "explanation": "泳ぎます → 辞书形 → 泳ぐ"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜来ます → 辞书形",
+          "options": [],
+          "answers": [
+            "来る",
+            "くる"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "来ます → 辞书形 → 来る",
+          "explanation": "来ます → 辞书形 → 来る"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🏊✅｜会游泳。",
+          "options": [],
+          "answers": [
+            "泳ぐことができます",
+            "およぐことができます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「辞書形・能力」表达“会游泳。” 注意助词和时态。",
+          "explanation": "用「辞書形・能力」表达“会游泳。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🎹✅｜会弹钢琴。",
+          "options": [],
+          "answers": [
+            "ピアノを弾くことができます",
+            "ピアノをひくことができます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「辞書形・能力」表达“会弹钢琴。” 注意助词和时态。",
+          "explanation": "用「辞書形・能力」表达“会弹钢琴。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜趣味は何ですか。｜读书，用こと",
+          "options": [],
+          "answers": [
+            "本を読むことです",
+            "ほんをよむことです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「趣味は何ですか。」，按提示作答：读书，用こと。",
+          "explanation": "回应「趣味は何ですか。」，按提示作答：读书，用こと。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜運転ができますか。｜否定，简短回答",
+          "options": [],
+          "answers": [
+            "いいえ、できません"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「運転ができますか。」，按提示作答：否定，简短回答。",
+          "explanation": "回应「運転ができますか。」，按提示作答：否定，简短回答。"
+        }
+      ]
+    },
+    {
+      "code": "starter-19",
+      "version": 1,
+      "title": "第19課　た形・経験",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "聊过去的经历，列举休息日做的事。",
+      "connection": "た形＋ことがあります／たり〜たりします",
+      "explanation": "聊过去的经历，列举休息日做的事。 例如「スキーをしたことがあります。」",
+      "usage": "京都に行ったことがありますか。 → はい、あります。\n休みの日は何をしますか。 → 散歩したり買い物したりします。",
+      "commonErrors": "たり要接在た形基础上，最后一个动作也要加り。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "京都に行ったことがあります。",
+          "chinese": "去过京都。"
+        },
+        {
+          "japanese": "歌ったり踊ったりします。",
+          "chinese": "唱唱歌、跳跳舞。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "富士山に（　）ことがあります。",
+          "options": [
+            {
+              "id": "A",
+              "text": "登り"
+            },
+            {
+              "id": "B",
+              "text": "登った"
+            },
+            {
+              "id": "C",
+              "text": "登って"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "富士山に登ったことがあります。 聊过去的经历，列举休息日做的事。",
+          "explanation": "富士山に登ったことがあります。 聊过去的经历，列举休息日做的事。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "日曜日は掃除を（　）、洗濯をしたりします。",
+          "options": [
+            {
+              "id": "A",
+              "text": "してり"
+            },
+            {
+              "id": "B",
+              "text": "するり"
+            },
+            {
+              "id": "C",
+              "text": "したり"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "日曜日は掃除をしたり、洗濯をしたりします。 聊过去的经历，列举休息日做的事。",
+          "explanation": "日曜日は掃除をしたり、洗濯をしたりします。 聊过去的经历，列举休息日做的事。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "映画を見たり、本を読ん（　）します。",
+          "options": [],
+          "answers": [
+            "だり"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "映画を見たり、本を読んだりします。 た形＋ことがあります／たり〜たりします",
+          "explanation": "映画を見たり、本を読んだりします。 た形＋ことがあります／たり〜たりします"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "日本へ行った（　）があります。",
+          "options": [],
+          "answers": [
+            "こと"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "日本へ行ったことがあります。 た形＋ことがあります／たり〜たりします",
+          "explanation": "日本へ行ったことがあります。 た形＋ことがあります／たり〜たりします"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜行きます → た形",
+          "options": [],
+          "answers": [
+            "行った",
+            "いった"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "行きます → た形 → 行った",
+          "explanation": "行きます → た形 → 行った"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜飲みます → た形",
+          "options": [],
+          "answers": [
+            "飲んだ",
+            "のんだ"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "飲みます → た形 → 飲んだ",
+          "explanation": "飲みます → た形 → 飲んだ"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🎿🏔️｜有滑雪的经历。",
+          "options": [],
+          "answers": [
+            "スキーをしたことがあります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「た形・経験」表达“有滑雪的经历。” 注意助词和时态。",
+          "explanation": "用「た形・経験」表达“有滑雪的经历。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜📚📺｜有时看书，有时看电视，用たり。",
+          "options": [],
+          "answers": [
+            "本を読んだりテレビを見たりします",
+            "ほんをよんだりテレビをみたりします"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「た形・経験」表达“有时看书，有时看电视，用たり。” 注意助词和时态。",
+          "explanation": "用「た形・経験」表达“有时看书，有时看电视，用たり。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜京都に行ったことがありますか。｜肯定，简短回答",
+          "options": [],
+          "answers": [
+            "はい、あります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「京都に行ったことがありますか。」，按提示作答：肯定，简短回答。",
+          "explanation": "回应「京都に行ったことがありますか。」，按提示作答：肯定，简短回答。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜休みの日は何をしますか。｜散步、购物，用たり",
+          "options": [],
+          "answers": [
+            "散歩したり買い物したりします",
+            "散歩したり買い物をしたりします",
+            "さんぽしたりかいものしたりします",
+            "さんぽしたりかいものをしたりします"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「休みの日は何をしますか。」，按提示作答：散步、购物，用たり。",
+          "explanation": "回应「休みの日は何をしますか。」，按提示作答：散步、购物，用たり。"
+        }
+      ]
+    },
+    {
+      "code": "starter-20",
+      "version": 1,
+      "title": "第20課　普通体",
+      "level": "N5",
+      "category": "初級Ⅰ",
+      "summary": "和熟悉的朋友聊天时，把敬体换成普通体。",
+      "connection": "动词简体／名词・な形容词＋だ",
+      "explanation": "和熟悉的朋友聊天时，把敬体换成普通体。 例如「ゆうべ映画を見た。」",
+      "usage": "明日、来る？ → うん、来る。\nもう食べた？ → ううん、まだ。",
+      "commonErrors": "い形容词肯定式不能再加だ。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "今日は休みだ。",
+          "chinese": "今天休息。"
+        },
+        {
+          "japanese": "もうご飯を食べた？",
+          "chinese": "已经吃饭了吗？"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "明日、学校へ（　）。〔普通体肯定〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "行く"
+            },
+            {
+              "id": "B",
+              "text": "行き"
+            },
+            {
+              "id": "C",
+              "text": "行くだ"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "明日、学校へ行く。〔普通体肯定〕 和熟悉的朋友聊天时，把敬体换成普通体。",
+          "explanation": "明日、学校へ行く。〔普通体肯定〕 和熟悉的朋友聊天时，把敬体换成普通体。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "昨日は（　）。〔普通体〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "暑かっただ"
+            },
+            {
+              "id": "B",
+              "text": "暑かった"
+            },
+            {
+              "id": "C",
+              "text": "暑いだった"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "昨日は暑かった。〔普通体〕 和熟悉的朋友聊天时，把敬体换成普通体。",
+          "explanation": "昨日は暑かった。〔普通体〕 和熟悉的朋友聊天时，把敬体换成普通体。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "今日は休み（　）。〔普通体肯定〕",
+          "options": [],
+          "answers": [
+            "だ"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "今日は休みだ。〔普通体肯定〕 动词简体／名词・な形容词＋だ",
+          "explanation": "今日は休みだ。〔普通体肯定〕 动词简体／名词・な形容词＋だ"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "昨日は雨（　）。〔普通体肯定〕",
+          "options": [],
+          "answers": [
+            "だった"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "昨日は雨だった。〔普通体肯定〕 动词简体／名词・な形容词＋だ",
+          "explanation": "昨日は雨だった。〔普通体肯定〕 动词简体／名词・な形容词＋だ"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜食べません → 普通体",
+          "options": [],
+          "answers": [
+            "食べない",
+            "たべない"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "食べません → 普通体 → 食べない",
+          "explanation": "食べません → 普通体 → 食べない"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜静かです → 普通体",
+          "options": [],
+          "answers": [
+            "静かだ",
+            "しずかだ"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "静かです → 普通体 → 静かだ",
+          "explanation": "静かです → 普通体 → 静かだ"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🎬🌙｜昨晚看了电影。（普通体）",
+          "options": [],
+          "answers": [
+            "ゆうべ映画を見た",
+            "昨夜映画を見た",
+            "ゆうべえいがをみた"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「普通体」表达“昨晚看了电影。（普通体）” 注意助词和时态。",
+          "explanation": "用「普通体」表达“昨晚看了电影。（普通体）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🐕❤️｜喜欢狗。（普通体）",
+          "options": [],
+          "answers": [
+            "犬が好きだ",
+            "いぬがすきだ"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「普通体」表达“喜欢狗。（普通体）” 注意助词和时态。",
+          "explanation": "用「普通体」表达“喜欢狗。（普通体）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜明日、来る？｜嗯，来。（普通体）",
+          "options": [],
+          "answers": [
+            "うん、来る",
+            "うん、くる"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「明日、来る？」，按提示作答：嗯，来。（普通体）。",
+          "explanation": "回应「明日、来る？」，按提示作答：嗯，来。（普通体）。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜もう食べた？｜不，还没。（用まだ）",
+          "options": [],
+          "answers": [
+            "ううん、まだ",
+            "まだ"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「もう食べた？」，按提示作答：不，还没。（用まだ）。",
+          "explanation": "回应「もう食べた？」，按提示作答：不，还没。（用まだ）。"
+        }
+      ]
+    },
+    {
+      "code": "starter-21",
+      "version": 1,
+      "title": "第21課　意見と引用",
+      "level": "N4",
+      "category": "初級Ⅰ",
+      "summary": "说明自己的看法，转述别人已经说过的话。",
+      "connection": "普通形＋と思います／と言いました",
+      "explanation": "说明自己的看法，转述别人已经说过的话。 例如「明日は雨だと思います。」",
+      "usage": "この本はどうですか。 → おもしろいと思います。\n先生は何と言いましたか。 → 簡単だと言いました。",
+      "commonErrors": "名词和な形容词的现在肯定形式保留だ。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "明日は晴れると思います。",
+          "chinese": "我觉得明天会放晴。"
+        },
+        {
+          "japanese": "田中さんは行くと言いました。",
+          "chinese": "田中说要去。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "明日は雨（　）思います。",
+          "options": [
+            {
+              "id": "A",
+              "text": "ですと"
+            },
+            {
+              "id": "B",
+              "text": "でと"
+            },
+            {
+              "id": "C",
+              "text": "だと"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "明日は雨だと思います。 说明自己的看法，转述别人已经说过的话。",
+          "explanation": "明日は雨だと思います。 说明自己的看法，转述别人已经说过的话。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "彼は行かない（　）言いました。",
+          "options": [
+            {
+              "id": "A",
+              "text": "と"
+            },
+            {
+              "id": "B",
+              "text": "に"
+            },
+            {
+              "id": "C",
+              "text": "を"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "彼は行かないと言いました。 说明自己的看法，转述别人已经说过的话。",
+          "explanation": "彼は行かないと言いました。 说明自己的看法，转述别人已经说过的话。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "おいしい（　）思います。",
+          "options": [],
+          "answers": [
+            "と"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "おいしいと思います。 普通形＋と思います／と言いました",
+          "explanation": "おいしいと思います。 普通形＋と思います／と言いました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "先生は明日休みだ（　）言いました。",
+          "options": [],
+          "answers": [
+            "と"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "先生は明日休みだと言いました。 普通形＋と思います／と言いました",
+          "explanation": "先生は明日休みだと言いました。 普通形＋と思います／と言いました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜便利です → 说出自己的看法",
+          "options": [],
+          "answers": [
+            "便利だと思います",
+            "べんりだとおもいます"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "便利です → 说出自己的看法 → 便利だと思います",
+          "explanation": "便利です → 说出自己的看法 → 便利だと思います"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜来ます → 转述他人说要来（言いました）",
+          "options": [],
+          "answers": [
+            "来ると言いました",
+            "くるといいました"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "来ます → 转述他人说要来（言いました） → 来ると言いました",
+          "explanation": "来ます → 转述他人说要来（言いました） → 来ると言いました"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🌧️🔮｜我觉得明天会下雨。（用名词雨）",
+          "options": [],
+          "answers": [
+            "明日は雨だと思います",
+            "あしたはあめだとおもいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「意見と引用」表达“我觉得明天会下雨。（用名词雨）” 注意助词和时态。",
+          "explanation": "用「意見と引用」表达“我觉得明天会下雨。（用名词雨）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🚌💭｜我觉得公交车会来。",
+          "options": [],
+          "answers": [
+            "バスが来ると思います",
+            "バスがくるとおもいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「意見と引用」表达“我觉得公交车会来。” 注意助词和时态。",
+          "explanation": "用「意見と引用」表达“我觉得公交车会来。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜この本はどうですか。｜我觉得很有趣",
+          "options": [],
+          "answers": [
+            "おもしろいと思います",
+            "面白いと思います",
+            "おもしろいとおもいます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「この本はどうですか。」，按提示作答：我觉得很有趣。",
+          "explanation": "回应「この本はどうですか。」，按提示作答：我觉得很有趣。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜先生は何と言いましたか。｜说考试很简单，用簡単",
+          "options": [],
+          "answers": [
+            "簡単だと言いました",
+            "試験は簡単だと言いました",
+            "かんたんだといいました",
+            "しけんはかんたんだといいました"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「先生は何と言いましたか。」，按提示作答：说考试很简单，用簡単。",
+          "explanation": "回应「先生は何と言いましたか。」，按提示作答：说考试很简单，用簡単。"
+        }
+      ]
+    },
+    {
+      "code": "starter-22",
+      "version": 1,
+      "title": "第22課　名詞の修飾",
+      "level": "N4",
+      "category": "初級Ⅰ",
+      "summary": "用一小句说明是哪件东西或哪个人。",
+      "connection": "普通形＋名词",
+      "explanation": "用一小句说明是哪件东西或哪个人。 例如「これは母が作ったケーキです。」",
+      "usage": "どの本ですか。 → 昨日買った本です。\nどんな家がいいですか。 → 庭がある家がいいです。",
+      "commonErrors": "修饰句内的主语通常用が，不在动词和名词之间加の。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "これは昨日買った本です。",
+          "chinese": "这是昨天买的书。"
+        },
+        {
+          "japanese": "あの人は兄です。",
+          "chinese": "那个人是我哥哥。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "昨日（　）本です。",
+          "options": [
+            {
+              "id": "A",
+              "text": "買ったの"
+            },
+            {
+              "id": "B",
+              "text": "買った"
+            },
+            {
+              "id": "C",
+              "text": "買いました"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "昨日買った本です。 用一小句说明是哪件东西或哪个人。",
+          "explanation": "昨日買った本です。 用一小句说明是哪件东西或哪个人。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "眼鏡を（　）人です。",
+          "options": [
+            {
+              "id": "A",
+              "text": "かけています"
+            },
+            {
+              "id": "B",
+              "text": "かけているの"
+            },
+            {
+              "id": "C",
+              "text": "かけている"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "眼鏡をかけている人です。 用一小句说明是哪件东西或哪个人。",
+          "explanation": "眼鏡をかけている人です。 用一小句说明是哪件东西或哪个人。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "母（　）作ったケーキです。",
+          "options": [],
+          "answers": [
+            "が"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "母が作ったケーキです。 普通形＋名词",
+          "explanation": "母が作ったケーキです。 普通形＋名词"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "これ（　）父が買った車です。〔话题〕",
+          "options": [],
+          "answers": [
+            "は"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "これは父が買った車です。〔话题〕 普通形＋名词",
+          "explanation": "これは父が買った車です。〔话题〕 普通形＋名词"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜昨日見ました＋映画 → 名词短语",
+          "options": [],
+          "answers": [
+            "昨日見た映画",
+            "きのうみたえいが"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "昨日見ました＋映画 → 名词短语 → 昨日見た映画",
+          "explanation": "昨日見ました＋映画 → 名词短语 → 昨日見た映画"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜日本に住んでいます＋友達 → 名词短语",
+          "options": [],
+          "answers": [
+            "日本に住んでいる友達",
+            "にほんにすんでいるともだち"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "日本に住んでいます＋友達 → 名词短语 → 日本に住んでいる友達",
+          "explanation": "日本に住んでいます＋友達 → 名词短语 → 日本に住んでいる友達"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜👩🍰｜这是妈妈做的蛋糕。",
+          "options": [],
+          "answers": [
+            "これは母が作ったケーキです",
+            "これはははがつくったケーキです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「名詞の修飾」表达“这是妈妈做的蛋糕。” 注意助词和时态。",
+          "explanation": "用「名詞の修飾」表达“这是妈妈做的蛋糕。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜👓👨｜戴眼镜的人是爸爸。",
+          "options": [],
+          "answers": [
+            "眼鏡をかけている人は父です",
+            "めがねをかけているひとはちちです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「名詞の修飾」表达“戴眼镜的人是爸爸。” 注意助词和时态。",
+          "explanation": "用「名詞の修飾」表达“戴眼镜的人是爸爸。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜どの本ですか。｜昨天买的那本，用本です",
+          "options": [],
+          "answers": [
+            "昨日買った本です",
+            "きのうかったほんです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「どの本ですか。」，按提示作答：昨天买的那本，用本です。",
+          "explanation": "回应「どの本ですか。」，按提示作答：昨天买的那本，用本です。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜どんな家がいいですか。｜有花园的房子好",
+          "options": [],
+          "answers": [
+            "庭がある家がいいです",
+            "にわがあるいえがいいです"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「どんな家がいいですか。」，按提示作答：有花园的房子好。",
+          "explanation": "回应「どんな家がいいですか。」，按提示作答：有花园的房子好。"
+        }
+      ]
+    },
+    {
+      "code": "starter-23",
+      "version": 1,
+      "title": "第23課　〜とき・〜と",
+      "level": "N4",
+      "category": "初級Ⅰ",
+      "summary": "说明何时做事，或描述操作后自然出现的结果。",
+      "connection": "普通形＋とき／动词辞书形＋と",
+      "explanation": "说明何时做事，或描述操作后自然出现的结果。 例如「風邪をひいたとき薬を飲みます。」",
+      "usage": "いつ音楽を聞きますか。 → 暇なとき聞きます。\n駅はどこですか。 → 右へ曲がるとあります。",
+      "commonErrors": "名词接とき要加の，な形容词接とき要加な。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "暇なときに散歩します。",
+          "chinese": "有空时散步。"
+        },
+        {
+          "japanese": "左へ曲がると銀行があります。",
+          "chinese": "左转就有银行。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "子供（　）とき、よく泳ぎました。",
+          "options": [
+            {
+              "id": "A",
+              "text": "の"
+            },
+            {
+              "id": "B",
+              "text": "な"
+            },
+            {
+              "id": "C",
+              "text": "に"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "子供のとき、よく泳ぎました。 说明何时做事，或描述操作后自然出现的结果。",
+          "explanation": "子供のとき、よく泳ぎました。 说明何时做事，或描述操作后自然出现的结果。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "このボタンを（　）と、ドアが開きます。",
+          "options": [
+            {
+              "id": "A",
+              "text": "押し"
+            },
+            {
+              "id": "B",
+              "text": "押す"
+            },
+            {
+              "id": "C",
+              "text": "押して"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "このボタンを押すと、ドアが開きます。 说明何时做事，或描述操作后自然出现的结果。",
+          "explanation": "このボタンを押すと、ドアが開きます。 说明何时做事，或描述操作后自然出现的结果。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "暇（　）とき、本を読みます。",
+          "options": [],
+          "answers": [
+            "な"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "暇なとき、本を読みます。 普通形＋とき／动词辞书形＋と",
+          "explanation": "暇なとき、本を読みます。 普通形＋とき／动词辞书形＋と"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "右へ曲がる（　）、駅があります。",
+          "options": [],
+          "answers": [
+            "と"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "右へ曲がると、駅があります。 普通形＋とき／动词辞书形＋と",
+          "explanation": "右へ曲がると、駅があります。 普通形＋とき／动词辞书形＋と"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜忙しいです＋とき → 时间短语",
+          "options": [],
+          "answers": [
+            "忙しいとき",
+            "いそがしいとき"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "忙しいです＋とき → 时间短语 → 忙しいとき",
+          "explanation": "忙しいです＋とき → 时间短语 → 忙しいとき"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜学生です＋とき → 时间短语",
+          "options": [],
+          "answers": [
+            "学生のとき",
+            "がくせいのとき"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "学生です＋とき → 时间短语 → 学生のとき",
+          "explanation": "学生です＋とき → 时间短语 → 学生のとき"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜😷💊｜感冒时吃药。",
+          "options": [],
+          "answers": [
+            "風邪をひいたとき薬を飲みます",
+            "風邪のとき薬を飲みます",
+            "かぜをひいたときくすりをのみます",
+            "かぜのときくすりをのみます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜とき・〜と」表达“感冒时吃药。” 注意助词和时态。",
+          "explanation": "用「〜とき・〜と」表达“感冒时吃药。” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🔘💡｜按下按钮灯就亮。（用電気）",
+          "options": [],
+          "answers": [
+            "ボタンを押すと電気がつきます",
+            "ボタンをおすとでんきがつきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜とき・〜と」表达“按下按钮灯就亮。（用電気）” 注意助词和时态。",
+          "explanation": "用「〜とき・〜と」表达“按下按钮灯就亮。（用電気）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜いつ音楽を聞きますか。｜有空的时候听",
+          "options": [],
+          "answers": [
+            "暇なとき聞きます",
+            "暇なときに聞きます",
+            "ひまなときききます",
+            "ひまなときにききます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「いつ音楽を聞きますか。」，按提示作答：有空的时候听。",
+          "explanation": "回应「いつ音楽を聞きますか。」，按提示作答：有空的时候听。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜駅はどこですか。｜右转就有",
+          "options": [],
+          "answers": [
+            "右へ曲がるとあります",
+            "右に曲がるとあります",
+            "みぎへまがるとあります",
+            "みぎにまがるとあります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「駅はどこですか。」，按提示作答：右转就有。",
+          "explanation": "回应「駅はどこですか。」，按提示作答：右转就有。"
+        }
+      ]
+    },
+    {
+      "code": "starter-24",
+      "version": 1,
+      "title": "第24課　〜てくれます・〜てもらいます",
+      "level": "N4",
+      "category": "初級Ⅰ",
+      "summary": "说明谁帮谁做了什么，表达受惠的感受。",
+      "connection": "动词て形＋あげます／もらいます／くれます",
+      "explanation": "说明谁帮谁做了什么，表达受惠的感受。 例如「母が弁当を作ってくれました。」",
+      "usage": "だれが手伝ってくれましたか。 → 姉が手伝ってくれました。\n友達に何をしてもらいましたか。 → 日本語を教えてもらいました。",
+      "commonErrors": "别人帮我时，别人作主语用くれる，我作主语用もらう。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "友達が来てくれました。",
+          "chinese": "朋友特意过来了。"
+        },
+        {
+          "japanese": "姉に教えてもらいました。",
+          "chinese": "请姐姐教了我。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "友達が私に地図をかいて（　）。",
+          "options": [
+            {
+              "id": "A",
+              "text": "もらいました"
+            },
+            {
+              "id": "B",
+              "text": "あげました"
+            },
+            {
+              "id": "C",
+              "text": "くれました"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "友達が私に地図をかいてくれました。 说明谁帮谁做了什么，表达受惠的感受。",
+          "explanation": "友達が私に地図をかいてくれました。 说明谁帮谁做了什么，表达受惠的感受。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "私は先生に作文を見て（　）。〔受惠〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "もらいました"
+            },
+            {
+              "id": "B",
+              "text": "くれました"
+            },
+            {
+              "id": "C",
+              "text": "あります"
+            }
+          ],
+          "answers": [
+            "A"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "私は先生に作文を見てもらいました。〔受惠〕 说明谁帮谁做了什么，表达受惠的感受。",
+          "explanation": "私は先生に作文を見てもらいました。〔受惠〕 说明谁帮谁做了什么，表达受惠的感受。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "私は兄（　）手伝ってもらいました。",
+          "options": [],
+          "answers": [
+            "に"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "私は兄に手伝ってもらいました。 动词て形＋あげます／もらいます／くれます",
+          "explanation": "私は兄に手伝ってもらいました。 动词て形＋あげます／もらいます／くれます"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "姉（　）私に本を貸してくれました。",
+          "options": [],
+          "answers": [
+            "が"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "姉が私に本を貸してくれました。 动词て形＋あげます／もらいます／くれます",
+          "explanation": "姉が私に本を貸してくれました。 动词て形＋あげます／もらいます／くれます"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜教えます → 别人教了我（くれる敬体过去）",
+          "options": [],
+          "answers": [
+            "教えてくれました",
+            "おしえてくれました"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "教えます → 别人教了我（くれる敬体过去） → 教えてくれました",
+          "explanation": "教えます → 别人教了我（くれる敬体过去） → 教えてくれました"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜読みます → 请别人读了（もらう敬体过去）",
+          "options": [],
+          "answers": [
+            "読んでもらいました",
+            "よんでもらいました"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "読みます → 请别人读了（もらう敬体过去） → 読んでもらいました",
+          "explanation": "読みます → 请别人读了（もらう敬体过去） → 読んでもらいました"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜👩🍱｜妈妈为我做了便当。（用くれる）",
+          "options": [],
+          "answers": [
+            "母が弁当を作ってくれました",
+            "母がお弁当を作ってくれました",
+            "ははがべんとうをつくってくれました",
+            "ははがおべんとうをつくってくれました"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜てくれます・〜てもらいます」表达“妈妈为我做了便当。（用くれる）” 注意助词和时态。",
+          "explanation": "用「〜てくれます・〜てもらいます」表达“妈妈为我做了便当。（用くれる）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜👨📷｜请哥哥拍了照片。（用もらう）",
+          "options": [],
+          "answers": [
+            "兄に写真を撮ってもらいました",
+            "あににしゃしんをとってもらいました"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜てくれます・〜てもらいます」表达“请哥哥拍了照片。（用もらう）” 注意助词和时态。",
+          "explanation": "用「〜てくれます・〜てもらいます」表达“请哥哥拍了照片。（用もらう）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜だれが手伝ってくれましたか。｜姐姐帮了我",
+          "options": [],
+          "answers": [
+            "姉が手伝ってくれました",
+            "あねがてつだってくれました"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「だれが手伝ってくれましたか。」，按提示作答：姐姐帮了我。",
+          "explanation": "回应「だれが手伝ってくれましたか。」，按提示作答：姐姐帮了我。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜友達に何をしてもらいましたか。｜请他教我日语",
+          "options": [],
+          "answers": [
+            "日本語を教えてもらいました",
+            "にほんごをおしえてもらいました"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「友達に何をしてもらいましたか。」，按提示作答：请他教我日语。",
+          "explanation": "回应「友達に何をしてもらいましたか。」，按提示作答：请他教我日语。"
+        }
+      ]
+    },
+    {
+      "code": "starter-25",
+      "version": 1,
+      "title": "第25課　〜たら・〜ても",
+      "level": "N4",
+      "category": "初級Ⅰ",
+      "summary": "商量假设条件和即使条件变化也不变的计划。",
+      "connection": "た形＋ら／て形＋も",
+      "explanation": "商量假设条件和即使条件变化也不变的计划。 例如「晴れたら散歩します。」",
+      "usage": "時間があったら、何をしますか。 → 本を読みます。\n雨でも行きますか。 → はい、雨でも行きます。",
+      "commonErrors": "名词假设用だったら，让步用でも。",
+      "comparison": null,
+      "scenes": [
+        "STARTER_DAILY"
+      ],
+      "examples": [
+        {
+          "japanese": "雨が降ったら帰ります。",
+          "chinese": "如果下雨就回去。"
+        },
+        {
+          "japanese": "高くても買います。",
+          "chinese": "即使贵也买。"
+        }
+      ],
+      "questions": [
+        {
+          "kind": "SINGLE",
+          "prompt": "雨が（　）、行きません。〔如果下雨〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "降るても"
+            },
+            {
+              "id": "B",
+              "text": "降ったら"
+            },
+            {
+              "id": "C",
+              "text": "降っても"
+            }
+          ],
+          "answers": [
+            "B"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "雨が降ったら、行きません。〔如果下雨〕 商量假设条件和即使条件变化也不变的计划。",
+          "explanation": "雨が降ったら、行きません。〔如果下雨〕 商量假设条件和即使条件变化也不变的计划。"
+        },
+        {
+          "kind": "SINGLE",
+          "prompt": "（　）、旅行に行きます。〔即使忙〕",
+          "options": [
+            {
+              "id": "A",
+              "text": "忙しいでも"
+            },
+            {
+              "id": "B",
+              "text": "忙しかったら"
+            },
+            {
+              "id": "C",
+              "text": "忙しくても"
+            }
+          ],
+          "answers": [
+            "C"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "忙しくても、旅行に行きます。〔即使忙〕 商量假设条件和即使条件变化也不变的计划。",
+          "explanation": "忙しくても、旅行に行きます。〔即使忙〕 商量假设条件和即使条件变化也不变的计划。"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "安くて（　）、買いません。〔即使〕",
+          "options": [],
+          "answers": [
+            "も"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "安くても、買いません。〔即使〕 た形＋ら／て形＋も",
+          "explanation": "安くても、買いません。〔即使〕 た形＋ら／て形＋も"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "暇だっ（　）、来てください。",
+          "options": [],
+          "answers": [
+            "たら"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "暇だったら、来てください。 た形＋ら／て形＋も",
+          "explanation": "暇だったら、来てください。 た形＋ら／て形＋も"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜終わります → たら形",
+          "options": [],
+          "answers": [
+            "終わったら",
+            "おわったら"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "終わります → たら形 → 終わったら",
+          "explanation": "終わります → たら形 → 終わったら"
+        },
+        {
+          "kind": "BLANK",
+          "prompt": "変換｜雨です → 即使下雨（名词）",
+          "options": [],
+          "answers": [
+            "雨でも",
+            "あめでも"
+          ],
+          "gradingMode": "RULE",
+          "rubric": "雨です → 即使下雨（名词） → 雨でも",
+          "explanation": "雨です → 即使下雨（名词） → 雨でも"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜☀️🚶｜晴天的话就去散步。（用晴れる）",
+          "options": [],
+          "answers": [
+            "晴れたら散歩します",
+            "晴れたら散歩に行きます",
+            "はれたらさんぽします",
+            "はれたらさんぽにいきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜たら・〜ても」表达“晴天的话就去散步。（用晴れる）” 注意助词和时态。",
+          "explanation": "用「〜たら・〜ても」表达“晴天的话就去散步。（用晴れる）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "絵｜🌧️🏃｜即使下雨也跑步。（用降る）",
+          "options": [],
+          "answers": [
+            "雨が降っても走ります",
+            "あめがふってもはしります"
+          ],
+          "gradingMode": "AI",
+          "rubric": "用「〜たら・〜ても」表达“即使下雨也跑步。（用降る）” 注意助词和时态。",
+          "explanation": "用「〜たら・〜ても」表达“即使下雨也跑步。（用降る）” 注意助词和时态。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜時間があったら、何をしますか。｜看书",
+          "options": [],
+          "answers": [
+            "本を読みます",
+            "ほんをよみます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「時間があったら、何をしますか。」，按提示作答：看书。",
+          "explanation": "回应「時間があったら、何をしますか。」，按提示作答：看书。"
+        },
+        {
+          "kind": "SENTENCE",
+          "prompt": "会話｜雨でも行きますか。｜是的，即使下雨也去，重复条件",
+          "options": [],
+          "answers": [
+            "はい、雨でも行きます",
+            "雨でも行きます",
+            "はい、あめでもいきます",
+            "あめでもいきます"
+          ],
+          "gradingMode": "AI",
+          "rubric": "回应「雨でも行きますか。」，按提示作答：是的，即使下雨也去，重复条件。",
+          "explanation": "回应「雨でも行きますか。」，按提示作答：是的，即使下雨也去，重复条件。"
+        }
+      ]
+    }
+  ]
+}

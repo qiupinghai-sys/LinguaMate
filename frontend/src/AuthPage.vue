@@ -10,8 +10,8 @@ const page=route.path.slice(1)
 const login=page==='login', register=page==='register', verify=page==='verify-email'
 const forgot=page==='forgot-password', reset=page==='reset-password'
 const headings:Record<string,string>={
-  login:'欢迎回来', register:'创建学习账号','forgot-password':'找回密码',
-  'verify-email':'验证邮箱','reset-password':'设置新密码'
+  login:'おかえりなさい', register:'新規登録','forgot-password':'パスワードの再設定',
+  'verify-email':'メール認証','reset-password':'新しいパスワードの設定'
 }
 const email=ref(verify?sessionStorage.getItem('verifyAddress')??'':login?sessionStorage.getItem('signupEmail')??'':'')
 const token=ref('')
@@ -42,14 +42,14 @@ if(verify&&!token.value){
 }
 const action=computed(()=>verify?(token.value?'verify':'resend'):page)
 const labels:Record<string,string>={
-  login:'登录',register:'创建账号',verify:'确认验证',resend:'重新发送验证邮件',
-  'forgot-password':'发送重置邮件','reset-password':'保存新密码'
+  login:'ログイン',register:'登録する',verify:'認証する',resend:'認証メールを再送',
+  'forgot-password':'再設定メールを送信','reset-password':'パスワードを保存'
 }
 const messages:Record<string,string>={
-  INVALID_CREDENTIALS:'邮箱或密码不正确，请重新输入。',EMAIL_IN_USE:'邮箱已注册，请登录或找回密码。',
-  CSRF_INVALID:'页面已过期，请重新提交。',ACCOUNT_DISABLED:'此账号暂不可用。',
-  VALIDATION_ERROR:'请检查邮箱格式和密码长度。',TOKEN_INVALID:'链接已失效或已使用，请重新申请。',
-  RATE_LIMITED:'操作太频繁，请稍后再试。'
+  INVALID_CREDENTIALS:'メールアドレスまたはパスワードが違います。',EMAIL_IN_USE:'登録済みです。ログインまたはパスワードの再設定をお試しください。',
+  CSRF_INVALID:'期限が切れました。もう一度送信してください。',ACCOUNT_DISABLED:'このアカウントは現在利用できません。',
+  VALIDATION_ERROR:'メールアドレスとパスワードの長さをご確認ください。',TOKEN_INVALID:'無効なリンクです。もう一度お申し込みください。',
+  RATE_LIMITED:'しばらく待ってからお試しください。'
 }
 async function submit(){
   if(busy.value||remaining.value)return
@@ -58,10 +58,10 @@ async function submit(){
   if(register||reset){
     const length=Array.from(password.value).length
     if(length<6||length>64||!/[A-Za-z]/.test(password.value)||!/[0-9]/.test(password.value)){
-      error.value='密码需为 6～64 个字符，至少包含一个英文字母和一个数字。'
+      error.value='英字と数字を含む6〜64文字で入力してください。'
       return
     }
-    if(confirmation.value!==password.value){error.value='两次密码不一致。';return}
+    if(confirmation.value!==password.value){error.value='パスワードが一致しません。';return}
   }
   const payload=reset?{token:token.value,password:password.value}:verify&&token.value?
     {token:token.value}:forgot||verify?{email:email.value}:{email:email.value,password:password.value}
@@ -78,15 +78,15 @@ async function submit(){
         sessionStorage.removeItem('verifyAddress')
         sessionStorage.removeItem('registrationMessage')
         sessionStorage.setItem('signupEmail',email.value)
-        sessionStorage.setItem('signupNotice',data.message)
+        sessionStorage.setItem('signupNotice','登録が完了しました。ログインしてください。')
         await router.replace('/login')
         return
       }
       sessionStorage.setItem('verifyAddress',email.value)
-      sessionStorage.setItem('registrationMessage',data.message)
+      sessionStorage.setItem('registrationMessage','認証メールをご確認ください。')
       await router.replace('/verify-email')
     } else {
-      notice.value=data.message
+      notice.value=forgot?'登録済みの場合、再設定メールが届きます。':reset?'パスワードを変更しました。':token.value?'メール認証が完了しました。':'認証メールをご確認ください。'
       if(reset||action.value==='verify'){
         done.value=true
         sessionStorage.removeItem('verifyAddress')
@@ -99,7 +99,7 @@ async function submit(){
       sessionStorage.setItem('verifyAddress',email.value)
       await router.replace('/verify-email')
     }else{
-      error.value=messages[code]??'暂时无法完成操作，请稍后重试。'
+      error.value=messages[code]??'しばらく待ってからもう一度お試しください。'
       if(code==='TOKEN_INVALID')token.value=''
       if(code==='RATE_LIMITED' && axios.isAxiosError(e)){
         now.value=Date.now()
@@ -124,37 +124,37 @@ async function submit(){
       <div class="welcome">
         <small>日本語を、少しずつ。</small>
         <h1>{{headings[page]}}</h1>
-        <p v-if="login">登录后继续你的日语练习。</p>
-        <p v-if="register">使用邮箱和密码创建学习账号。</p>
-        <p v-if="verify&&!done">{{token?'点击下方按钮验证邮箱。':'请打开最新的验证链接。重新发送后，旧链接会失效。'}}</p>
-        <p v-if="forgot">输入账号邮箱，申请有效期为 30 分钟的重置链接。</p>
+        <p v-if="login">ログインして、練習を続けましょう。</p>
+        <p v-if="register">メールアドレスとパスワードで登録できます。</p>
+        <p v-if="verify&&!done">{{token?'下のボタンで認証してください。':'最新の認証リンクを開いてください。再送すると古いリンクは無効になります。'}}</p>
+        <p v-if="forgot">登録したメールアドレスに再設定リンクを送ります。有効期限は30分です。</p>
       </div>
       <p v-if="error" class="issue" role="alert">{{error}}</p>
       <p v-if="notice" class="note" role="status">{{notice}}</p>
-      <RouterLink v-if="reset&&!token&&!done" to="/forgot-password">重置链接无效，重新申请 →</RouterLink>
+      <RouterLink v-if="reset&&!token&&!done" to="/forgot-password">リンクが無効です。再申請する →</RouterLink>
       <form v-else-if="!done" @submit.prevent="submit" @keydown.enter="e=>{if(e.isComposing)e.preventDefault()}">
-        <label v-if="!(verify&&token)&&!reset">电子邮箱
+        <label v-if="!(verify&&token)&&!reset">メールアドレス
           <input v-model.trim="email" type="email" autocomplete="email" placeholder="name@example.com" required maxlength="254">
         </label>
         <template v-if="login||register||reset">
-          <label>{{reset?'新密码':'密码'}}
+          <label>{{reset?'新しいパスワード':'パスワード'}}
             <input v-model="password" :type="show?'text':'password'" :autocomplete="login?'current-password':'new-password'" required>
           </label>
-          <small v-if="!login">6～64 个字符，至少包含一个英文字母和一个数字。</small>
-          <label v-if="!login">确认密码
+          <small v-if="!login">6～64 文字で、英字と数字を含めてください。</small>
+          <label v-if="!login">パスワードの確認
             <input v-model="confirmation" :type="show?'text':'password'" autocomplete="new-password" required>
           </label>
           <div class="options">
-            <label><input v-model="show" type="checkbox"> 显示密码</label>
-            <RouterLink v-if="login" to="/forgot-password">忘记密码？</RouterLink>
+            <label><input v-model="show" type="checkbox"> パスワードを表示</label>
+            <RouterLink v-if="login" to="/forgot-password">パスワードをお忘れですか？</RouterLink>
           </div>
         </template>
-        <button :disabled="busy || remaining>0">{{busy?'处理中…':remaining?remaining+' 秒后重试':labels[action]}}</button>
+        <button :disabled="busy || remaining>0">{{busy?'処理中…':remaining?remaining+' 秒後に再試行':labels[action]}}</button>
       </form>
       <div class="foot">
-        <RouterLink v-if="login" to="/register">没有账号？创建账号</RouterLink>
-        <RouterLink v-else to="/login">{{done?'前往登录':'返回登录'}}</RouterLink>
-        <RouterLink v-if="register&&error" to="/forgot-password">找回密码</RouterLink>
+        <RouterLink v-if="login" to="/register">初めての方は新規登録</RouterLink>
+        <RouterLink v-else to="/login">{{done?'ログインへ':'ログインに戻る'}}</RouterLink>
+        <RouterLink v-if="register&&error" to="/forgot-password">パスワードの再設定</RouterLink>
       </div>
     </main>
   </div>
@@ -179,4 +179,10 @@ button:disabled{opacity:.6}
 .foot{margin-top:12px}
 .issue,.note{padding:12px;border-radius:10px;background:#e7f5ee;margin-bottom:12px}
 .issue{color:#942b2e;background:#fff2ee}
+@media(max-width:540px){
+  .options,.foot{flex-wrap:wrap;font-size:14px}
+  .options label{display:flex;align-items:center;gap:8px}
+  .options input{width:20px;height:20px}
+  .account{padding-top:calc(24px + env(safe-area-inset-top))}
+}
 </style>

@@ -10,8 +10,8 @@ type Mistake={id:string,kind:string,courseId?:string,courseTitle?:string,origina
 type Page<T>={items:T[],total:number,page:number,size:number}
 const route=useRoute(),router=useRouter(),session=useSession()
 const path=route.path,home=path==='/dashboard',history=path==='/history'
-const tabs=[['','全部'],['COURSE','课程'],['PRACTICE','练习'],['CONVERSATION','对话']]
-const states:Record<string,string>={IN_PROGRESS:'进行中',COMPLETED:'已完成',ACTIVE:'对话中',REVIEW_PENDING:'复盘中',REVIEW_FAILED:'复盘失败'}
+const tabs=[['','すべて'],['COURSE','文法'],['PRACTICE','練習'],['CONVERSATION','会話']]
+const states:Record<string,string>={IN_PROGRESS:'進行中',COMPLETED:'完了',ACTIVE:'会話中',REVIEW_PENDING:'分析中',REVIEW_FAILED:'分析失敗'}
 const tab=computed(()=>String(route.query.type||''))
 const overview=ref<Stats>(),rows=ref<Entry[]>([]),errors=ref<Mistake[]>([])
 const courses=ref<{id:string,title:string}[]>([])
@@ -20,7 +20,7 @@ const failed=ref(false),loading=ref(true)
 const resume=computed(()=>overview.value?.resumeSessionId?'/results/'+overview.value.resumeSessionId:
   overview.value?.resumeCourseId?'/courses/'+overview.value.resumeCourseId:'/courses')
 function date(value?:string){
-  return value?new Date(value).toLocaleString('zh-CN',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'暂无记录'
+  return value?new Date(value).toLocaleString('ja-JP',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'記録なし'
 }
 let pending:LocationQueryRaw|undefined
 async function change(key:string,value:string){
@@ -98,68 +98,68 @@ watch(()=>route.fullPath,()=>{if(route.path===path)void load()},{immediate:true}
 <template>
   <div class="ledger" @click.capture="remember">
     <div v-if="overview" class="stats">
-      <div><small>已学课程</small><strong>{{overview.startedCount}}</strong></div>
-      <div><small>已完成</small><strong>{{overview.completedCount}}</strong></div>
-      <div><small>最近学习</small><b>{{date(overview.lastStudiedAt)}}</b></div>
-      <RouterLink class="primary" :to="resume">{{overview.resumeSessionId?'继续练习':overview.resumeCourseId?'继续学习':overview.startedCount?'浏览课程':'选第一节课'}} →</RouterLink>
+      <div><small>学習したレッスン</small><strong>{{overview.startedCount}}</strong></div>
+      <div><small>完了</small><strong>{{overview.completedCount}}</strong></div>
+      <div><small>前回の学習</small><b>{{date(overview.lastStudiedAt)}}</b></div>
+      <RouterLink class="primary" :to="resume">{{overview.resumeSessionId?'練習を続ける':overview.resumeCourseId?'続きから':overview.startedCount?'レッスンを探す':'最初のレッスンを選ぶ'}} →</RouterLink>
     </div>
     <SmartReview v-if="home" compact/>
     <div v-if="history" class="tools">
       <button v-for="[value,title] in tabs" :key="value" :aria-pressed="value===tab" @click="change('type',value)">{{title}}</button>
-      <select v-if="tab" aria-label="学习状态" :value="route.query.status||''" @change="change('status',($event.target as HTMLSelectElement).value)">
-        <option value="">全部状态</option>
+      <select v-if="tab" aria-label="学習状況" :value="route.query.status||''" @change="change('status',($event.target as HTMLSelectElement).value)">
+        <option value="">すべての状態</option>
         <option v-for="v in tab==='CONVERSATION'?['ACTIVE','REVIEW_PENDING','REVIEW_FAILED','COMPLETED']:['IN_PROGRESS','COMPLETED']"
           :key="v" :value="v">{{states[v]}}</option>
       </select>
-      <RouterLink to="/mistakes">我的错题 →</RouterLink>
+      <RouterLink to="/mistakes">間違いノート →</RouterLink>
     </div>
     <div v-if="!history&&!home" class="tools">
-      <select aria-label="错题来源" :value="route.query.source||''" @change="change('source',($event.target as HTMLSelectElement).value)">
-        <option value="">所有来源</option><option value="PRACTICE">练习</option><option value="CONVERSATION">对话</option>
+      <select aria-label="出題元" :value="route.query.source||''" @change="change('source',($event.target as HTMLSelectElement).value)">
+        <option value="">すべての出題元</option><option value="PRACTICE">練習</option><option value="CONVERSATION">会話</option>
       </select>
-      <select aria-label="错题类型" :value="route.query.kind||''" @change="change('kind',($event.target as HTMLSelectElement).value)">
-        <option value="">所有类型</option><option value="GRAMMAR">语法错误</option><option value="UNNATURAL">不自然表达</option>
+      <select aria-label="間違いの種類" :value="route.query.kind||''" @change="change('kind',($event.target as HTMLSelectElement).value)">
+        <option value="">すべての種類</option><option value="GRAMMAR">文法の誤り</option><option value="UNNATURAL">不自然な表現</option>
       </select>
-      <select aria-label="关联课程" :value="route.query.courseId||''" @change="change('courseId',($event.target as HTMLSelectElement).value)">
-        <option value="">所有课程</option><option v-for="c in courses" :key="c.id" :value="c.id">{{c.title}}</option>
+      <select aria-label="関連レッスン" :value="route.query.courseId||''" @change="change('courseId',($event.target as HTMLSelectElement).value)">
+        <option value="">全レッスン</option><option v-for="c in courses" :key="c.id" :value="c.id">{{c.title}}</option>
       </select>
-      <RouterLink to="/mistakes">清除筛选</RouterLink>
+      <RouterLink to="/mistakes">条件をクリア</RouterLink>
     </div>
-    <div v-if="failed" role="alert">暂时无法加载，已保留上一次的内容。 <button @click="load">重试</button></div>
-    <p v-else-if="loading" role="status">正在加载…</p>
+    <div v-if="failed" role="alert">更新できません。前回の内容を表示しています。 <button @click="load">再試行</button></div>
+    <p v-else-if="loading" role="status">読み込み中…</p>
     <template v-else-if="!home">
-      <p role="status" v-if="total">共 {{total}} 条{{history?'记录':'错题'}}</p>
+      <p role="status" v-if="total">全 {{total}} 件</p>
       <article v-if="!total||!history&&!errors.length||history&&!rows.length">
-        <template v-if="Object.keys(route.query).length">没有匹配的记录。 <RouterLink :to="path">清除条件</RouterLink></template>
-        <template v-else>{{history?'还没有学习记录。':'暂无错题。'}} <RouterLink to="/courses">浏览课程 →</RouterLink></template>
+        <template v-if="Object.keys(route.query).length">該当する記録がありません。 <RouterLink :to="path">条件をクリア</RouterLink></template>
+        <template v-else>{{history?'まだ学習記録がありません。':'間違いはありません。'}} <RouterLink to="/courses">レッスンを探す →</RouterLink></template>
       </article>
     </template>
     <template v-if="home||history">
-      <div v-if="home&&rows.length" class="heading"><h3>最近学习</h3><RouterLink to="/history">全部记录 →</RouterLink></div>
+      <div v-if="home&&rows.length" class="heading"><h3>最近の学習</h3><RouterLink to="/history">すべて見る →</RouterLink></div>
       <RouterLink class="activity" v-for="item in rows" :key="item.type+':'+(item.id||item.resourceId)" :to="jump(item)">
         <div>
           <small>{{tabs.find(t=>t[0]===item.type)?.[1]}}　·　{{date(item.occurredAt||item.updatedAt)}}</small>
           <h3 lang="ja">{{item.title}}</h3>
         </div>
-        <span v-if="item.questionCount">{{item.gradedCount}} / {{item.questionCount}} 题</span>
+        <span v-if="item.questionCount">{{item.gradedCount}} / {{item.questionCount}} 問</span>
         <b>{{states[item.status]}}　→</b>
       </RouterLink>
     </template>
-    <div v-if="home&&errors.length" class="heading"><h3>近期错题</h3><RouterLink to="/mistakes">全部错题 →</RouterLink></div>
+    <div v-if="home&&errors.length" class="heading"><h3>最近の間違い</h3><RouterLink to="/mistakes">すべて見る →</RouterLink></div>
     <article v-for="m in errors" :key="m.id">
       <div class="heading">
-        <small>{{m.sessionId?'练习':'对话'}}　·　{{m.kind==='GRAMMAR'?'语法错误':'不自然表达'}}　·　{{date(m.occurredAt)}}</small>
-        <RouterLink v-if="m.courseId" :to="'/courses/'+m.courseId">{{m.courseTitle||'复习语法'}} →</RouterLink>
+        <small>{{m.sessionId?'練習':'会話'}}　·　{{m.kind==='GRAMMAR'?'文法の誤り':'不自然な表現'}}　·　{{date(m.occurredAt)}}</small>
+        <RouterLink v-if="m.courseId" :to="'/courses/'+m.courseId">{{m.courseTitle||'文法を復習'}} →</RouterLink>
       </div>
-      <div class="original"><b>原答</b><span lang="ja">{{m.original}}</span></div>
-      <div class="corrected"><b>修正</b><span lang="ja">{{m.corrected}}</span></div>
+      <div class="original"><b>回答</b><span lang="ja">{{m.original}}</span></div>
+      <div class="corrected"><b>訂正</b><span lang="ja">{{m.corrected}}</span></div>
       <p>{{m.explanation}}</p>
-      <RouterLink :to="locationFor(m)">{{m.sessionId?'查看原题':'查看对话原文'}} →</RouterLink>
+      <RouterLink :to="locationFor(m)">{{m.sessionId?'問題を見る':'会話を見る'}} →</RouterLink>
     </article>
     <div v-if="!home&&total>size" class="tools">
-      <button :disabled="loading||page<=1" @click="change('page',String(page-1))">上一页</button>
+      <button :disabled="loading||page<=1" @click="change('page',String(page-1))">前へ</button>
       {{page}} / {{Math.ceil(total/size)}}
-      <button :disabled="loading||page*size>=total" @click="change('page',String(page+1))">下一页</button>
+      <button :disabled="loading||page*size>=total" @click="change('page',String(page+1))">次へ</button>
     </div>
   </div>
 </template>
@@ -196,5 +196,12 @@ article p{margin:14px 0;white-space:pre-wrap}
   article,.activity{padding:16px}
   .activity div{width:100%}
   .original,.corrected{display:grid;gap:2px}
+}
+@media(max-width:540px){
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 8px}
+  .stats div:nth-child(2){border-left:1px solid #ffffff40;padding-left:20px}
+  .stats div:nth-child(3),.stats .primary{grid-column:1/-1}
+  .stats .primary{text-align:center;padding:13px 8px}
+  .tools select{flex:1;min-width:120px}
 }
 </style>

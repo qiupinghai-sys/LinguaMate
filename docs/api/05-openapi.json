@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LinguaMate MVP API",
-    "version": "0.2.0",
+    "version": "0.4.0",
     "description": "LM-API-05 · 评审稿。写请求先获取 CSRF 令牌。"
   },
   "servers": [
@@ -1209,7 +1209,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Phase 2 按 versionId 固定题序；版本过期返回 409 VERSION_CHANGED。短练动态组卷参数留待 N5-402。"
       }
     },
     "/practice-sessions/{sessionId}": {
@@ -2439,6 +2440,479 @@
           }
         }
       }
+    },
+    "/courses/{courseId}/units/{pointCode}": {
+      "get": {
+        "tags": [
+          "练习"
+        ],
+        "summary": "当前版知识点",
+        "operationId": "lessonUnit",
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "pointCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Point"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/courses/{courseId}/words": {
+      "get": {
+        "tags": [
+          "练习"
+        ],
+        "summary": "当前词卡，旧课为空数组",
+        "operationId": "wordCards",
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WordCard"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/me/study-progress": {
+      "get": {
+        "tags": [
+          "练习"
+        ],
+        "summary": "本人最近未结束的任务",
+        "operationId": "resumeStudy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyState"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "没有未完成轮次"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/practice-sessions/{sessionId}/progress": {
+      "get": {
+        "tags": [
+          "练习"
+        ],
+        "summary": "按轮次恢复原版任务",
+        "operationId": "studyProgress",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "练习"
+        ],
+        "summary": "按修订号保存位置，过期返回 409",
+        "operationId": "saveCheckpoint",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Checkpoint"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice-sessions/{sessionId}/skill-attempts": {
+      "post": {
+        "tags": [
+          "练习"
+        ],
+        "summary": "提交实际输入，服务端判定，重复键不重复统计",
+        "operationId": "submitSkill",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice-sessions/{sessionId}/assets/{assetCode}": {
+      "get": {
+        "tags": [
+          "练习"
+        ],
+        "summary": "本人轮次所属的版本资源",
+        "operationId": "sessionAsset",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "assetCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2727,6 +3201,19 @@
               "IN_PROGRESS",
               "COMPLETED"
             ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "series": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lessonNo": {
+            "type": "integer",
+            "minimum": 1
           }
         },
         "required": [
@@ -2800,6 +3287,24 @@
               "type": "string",
               "pattern": "^[1-9][0-9]{0,18}$"
             }
+          },
+          "plan": {
+            "$ref": "#/components/schemas/LessonPlan"
+          },
+          "poolSkills": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "READING",
+                "WRITING",
+                "GRAMMAR"
+              ]
+            }
+          },
+          "examSize": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -2884,11 +3389,51 @@
           "versionId": {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "SHORT",
+              "SKILL",
+              "TEST"
+            ]
+          },
+          "pointCode": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "READING",
+              "WRITING",
+              "GRAMMAR"
+            ]
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "size": {
+            "type": "integer",
+            "enum": [
+              3,
+              4,
+              5,
+              10
+            ]
           }
         },
         "required": [
           "versionId"
-        ]
+        ],
+        "example": {
+          "versionId": "13"
+        },
+        "description": "FULL is the legacy default. SHORT and SKILL request 3-5 items. SKILL requires skill. TEST requires 10 reserved items and takes no filters."
       },
       "Complete": {
         "type": "object",
@@ -2950,6 +3495,80 @@
             "items": {
               "$ref": "#/components/schemas/Option"
             }
+          },
+          "pointCode": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "SINGLE",
+                  "BLANK",
+                  "PARTICLE",
+                  "CONJUGATE",
+                  "TRANSFORM",
+                  "ORDER",
+                  "PICTURE"
+                ]
+              },
+              "skill": {
+                "type": "string",
+                "enum": [
+                  "READING",
+                  "WRITING",
+                  "GRAMMAR"
+                ]
+              },
+              "difficulty": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "exam": {
+                "type": "boolean"
+              },
+              "hint": {
+                "type": "string"
+              },
+              "normalize": {
+                "type": "string",
+                "enum": [
+                  "EXACT",
+                  "WIDTH",
+                  "PUNCT"
+                ]
+              },
+              "kanaOnly": {
+                "type": "boolean"
+              },
+              "base": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "alt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "skill",
+              "difficulty",
+              "exam"
+            ]
           }
         },
         "required": [
@@ -2971,12 +3590,20 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300
+          },
+          "replaces": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
           "questionId",
           "answer"
-        ]
+        ],
+        "example": {
+          "questionId": "47",
+          "answer": "B"
+        }
       },
       "Feedback": {
         "type": "object",
@@ -3006,12 +3633,35 @@
           "alternative": {
             "type": "string",
             "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
-          "correct",
           "explanation",
           "reference"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "correct"
+            ]
+          },
+          {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "REVIEW"
+                ]
+              }
+            }
+          }
         ]
       },
       "Attempt": {
@@ -3041,6 +3691,13 @@
           "submittedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "requestId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalAnswer": {
+            "type": "string"
           }
         },
         "required": [
@@ -3086,6 +3743,15 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "SHORT",
+              "SKILL",
+              "TEST"
+            ]
           }
         },
         "required": [
@@ -3119,6 +3785,61 @@
               "IN_PROGRESS",
               "COMPLETED"
             ]
+          },
+          "speaking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Example"
+            },
+            "description": "仅旧版朗读示范。独立听力题不下发原文。"
+          },
+          "aiAvailable": {
+            "type": "boolean"
+          },
+          "selection": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "FULL",
+                  "SHORT",
+                  "SKILL",
+                  "TEST"
+                ]
+              },
+              "pointCode": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "skill": {
+                "type": "string",
+                "enum": [
+                  "READING",
+                  "WRITING",
+                  "GRAMMAR"
+                ]
+              },
+              "difficulty": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "size": {
+                "type": "integer",
+                "enum": [
+                  3,
+                  4,
+                  5,
+                  10
+                ]
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -3787,6 +4508,369 @@
         "required": [
           "today",
           "items"
+        ]
+      },
+      "Point": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "CORE",
+              "SUPPORT"
+            ]
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "tier",
+          "difficulty",
+          "goal",
+          "explanation"
+        ]
+      },
+      "WordCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "spelling": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reading": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sense": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "spelling",
+          "reading",
+          "sense",
+          "meaning"
+        ]
+      },
+      "SkillTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "LISTENING",
+              "SPEAKING"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "required": [
+          "code",
+          "point",
+          "skill",
+          "prompt"
+        ]
+      },
+      "LessonPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "series": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lessonNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordCard"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillTask"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            }
+          }
+        },
+        "required": [
+          "series",
+          "lessonNo",
+          "points",
+          "words",
+          "tasks",
+          "links"
+        ]
+      },
+      "Checkpoint": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "WRITTEN",
+              "TASK",
+              "REPEAT",
+              "DONE"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "revision",
+          "step",
+          "position"
+        ],
+        "example": {
+          "revision": 1,
+          "step": "WRITTEN",
+          "position": 3
+        }
+      },
+      "SkillInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "TASK",
+              "REPEAT"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "VOICE",
+              "TEXT",
+              "NONE"
+            ]
+          },
+          "assisted": {
+            "type": "boolean"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "ANSWER",
+              "SKIP",
+              "UNRECOGNIZED"
+            ]
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "revision",
+          "step",
+          "position",
+          "mode",
+          "assisted",
+          "event"
+        ],
+        "example": {
+          "revision": 0,
+          "step": "TASK",
+          "position": 1,
+          "mode": "TEXT",
+          "assisted": false,
+          "event": "ANSWER",
+          "answer": "映画を見たいです"
+        }
+      },
+      "SkillOutcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "type": "string",
+            "enum": [
+              "TASK",
+              "REPEAT"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "SKIPPED",
+              "UNRECOGNIZED",
+              "WRONG",
+              "PASSED"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "VOICE",
+              "TEXT",
+              "NONE"
+            ]
+          },
+          "assisted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "step",
+          "position",
+          "outcome",
+          "mode",
+          "assisted"
+        ]
+      },
+      "StudyState": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "courseId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "versionId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "WRITTEN",
+              "TASK",
+              "REPEAT",
+              "DONE"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pointCode": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/LessonPlan"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillOutcome"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "courseId",
+          "versionId",
+          "revision",
+          "step",
+          "position",
+          "results"
         ]
       }
     },

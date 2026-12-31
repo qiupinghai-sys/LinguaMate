@@ -5,9 +5,9 @@ import {api} from './api'
 const props=defineProps<{version:string,title:string}>()
 const scene=ref(''),failed=ref(false)
 const examples=[
-  ['たいです','何が食べたいですか。','告诉同伴你想吃什么。','ラーメンが食べたいです。','我想吃拉面。'],
-  ['をください','ご注文はお決まりですか。','向店员点一杯咖啡。','コーヒーを一杯ください。','请给我一杯咖啡。'],
-  ['てもいいですか','いらっしゃいませ。','问店员能不能坐在这里。','ここに座ってもいいですか。','我可以坐这里吗？']
+  ['たいです','何が食べたいですか。','食べたいものを伝えましょう。','ラーメンが食べたいです。','我想吃拉面。'],
+  ['をください','ご注文はお決まりですか。','コーヒーを一杯注文しましょう。','コーヒーを一杯ください。','请给我一杯咖啡。'],
+  ['てもいいですか','いらっしゃいませ。','ここに座ってもいいか聞きましょう。','ここに座ってもいいですか。','我可以坐这里吗？']
 ]
 const cue=computed(()=>examples.find(e=>props.title.endsWith(e[0])))
 async function load(){
@@ -20,12 +20,12 @@ async function load(){
 onMounted(load)
 </script>
 <template>
-  <div v-if="failed">场景暂时无法加载。 <button @click="load">重试</button></div>
+  <div v-if="failed">場面を読み込めません。 <button @click="load">再試行</button></div>
   <details v-else-if="scene&&cue" class="scene">
-    <summary>场景对话 · {{scene}}</summary>
-    <p>用「{{title}}」试着说一句。{{cue[2]}}</p>
+    <summary>場面別会話 · {{scene}}</summary>
+    <p>「{{title}}」を使って話しましょう。{{cue[2]}}</p>
     <p class="line" lang="ja">{{cue[1]}}</p>
-    <details><summary>查看参考回答</summary><p lang="ja">{{cue[3]}}</p>{{cue[4]}}</details>
+    <details><summary>回答例を見る</summary><p lang="ja">{{cue[3]}}</p>{{cue[4]}}</details>
   </details>
 </template>
 <style scoped>

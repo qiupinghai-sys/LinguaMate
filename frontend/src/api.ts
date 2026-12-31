@@ -33,6 +33,8 @@ export const useSession = defineStore('session',()=>{
       userId.value=data.id
       return true
     } catch (error) {
+      if(axios.isAxiosError(error)&&(!error.response||error.response.status>=500))
+        return 'unavailable'
       clear()
       if (axios.isAxiosError(error) && error.response?.data?.code === 'EMAIL_UNVERIFIED')
         return 'verify'

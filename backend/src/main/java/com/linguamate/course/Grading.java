@@ -34,11 +34,19 @@ class Grading {
         },user,session,question);
     }
 
+    void structured(Row row,String answer){
+        save(row,PoolGrader.grade(row.snapshot,answer));
+    }
+
     void rule(Row row,String answer) {
         var q=row.snapshot;
         var keys=q.path("answers");
         boolean correct=false;
-        for(var key:keys) if(key.asText().equals(answer.strip())) correct=true;
+        if(q.path("prompt").asText().startsWith("変換｜")) {
+            correct=SentenceRules.accepts(q,answer);
+        } else {
+            for(var key:keys) if(key.asText().equals(answer.strip())) correct=true;
+        }
         String ref=keys.get(0).asText();
         for(var option:q.path("options")) if(option.path("id").asText().equals(ref))
             ref=ref+" · "+option.path("text").asText();
@@ -60,7 +68,8 @@ class Grading {
             db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE",Long.class,user);
             var r=row(user,session,question);
             if(!r.status.equals("PENDING")) return;
-            if(r.snapshot.path("kind").asText().equals("SENTENCE")) sentence(r,r.answer);
+            if(r.snapshot.hasNonNull("spec"))structured(r,r.answer);
+            else if(r.snapshot.path("kind").asText().equals("SENTENCE")) sentence(r,r.answer);
             else rule(r,r.answer);
         });
     }
@@ -107,6 +116,16 @@ class Grading {
             WHERE id=? AND status='PENDING'
             """,feedback.toString(),r.id);
         if(changed==0) return;
+        if(r.snapshot.hasNonNull("spec")&&feedback.path("correct").isBoolean()){
+            // Retrying repairs the answer without turning it into an independent first pass.
+            db.update("""
+                INSERT INTO grammar_mastery(user_id,version_id,point_code,skill,evaluated,independent_passes)
+                SELECT a.user_id,a.version_id,?,?,1,? FROM exercise_attempts a
+                WHERE a.id=? AND NOT EXISTS(SELECT 1 FROM exercise_answer_history h WHERE h.attempt_id=a.id)
+                ON DUPLICATE KEY UPDATE evaluated=evaluated+1,independent_passes=independent_passes+VALUES(independent_passes)
+                """,r.snapshot.get("pointCode").asText(),r.snapshot.at("/spec/skill").asText(),
+                feedback.path("correct").asBoolean()?1:0,r.id);
+        }
         if(feedback.path("correct").isBoolean() && (!feedback.path("correct").asBoolean() || !feedback.path("natural").asBoolean(true))) {
             db.update("""
                 INSERT INTO error_records(user_id,attempt_id,version_id,error_no,kind,original_text,corrected_text,explanation,occurred_at)
@@ -122,5 +141,19 @@ class Grading {
             UPDATE exercise_sessions SET status='COMPLETED',completed_at=NOW(3),updated_at=NOW(3) WHERE id=?
             """,r.session);
         else db.update("UPDATE exercise_sessions SET updated_at=NOW(3) WHERE id=?",r.session);
+        // Keep the next unfinished written question or a pending listening/speaking task.
+        db.update("""
+            INSERT INTO study_progress(session_id,user_id,version_id,revision,step_kind,position_no)
+            SELECT s.id,s.user_id,s.version_id,1,
+                CASE WHEN q.pos IS NOT NULL THEN 'WRITTEN' WHEN t.pos IS NOT NULL THEN 'TASK' ELSE 'DONE' END,
+                COALESCE(q.pos,t.pos,1)
+            FROM exercise_sessions s
+            JOIN (SELECT MIN(position_no) pos FROM exercise_attempts WHERE session_id=? AND status<>'GRADED') q
+            JOIN (SELECT MIN(k.position_no) pos FROM skill_tasks k JOIN exercise_sessions x ON x.version_id=k.version_id
+                  WHERE x.id=? AND x.practice_mode='FULL' AND NOT EXISTS(SELECT 1 FROM skill_attempts a WHERE a.session_id=x.id
+                    AND a.task_code=k.task_code AND a.outcome IN ('PASSED','SKIPPED'))) t
+            WHERE s.id=?
+            ON DUPLICATE KEY UPDATE revision=revision+1,step_kind=VALUES(step_kind),position_no=VALUES(position_no)
+            """,r.session,r.session,r.session);
     }
 }

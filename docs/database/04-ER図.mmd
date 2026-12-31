@@ -91,4 +91,19 @@ erDiagram
         bigint id PK
         bigint user_id FK
     }
+    exercise_attempts ||--o{ exercise_answer_history : revisions
+    course_versions ||--o| lesson_plans : extends
+    lesson_plans ||--|{ lesson_grammar_points : orders
+    grammar_points ||--o{ lesson_grammar_points : shared
+    lesson_plans ||--o{ lesson_vocabulary : includes
+    vocabulary ||--o{ lesson_vocabulary : reuses
+    grammar_exercises ||--o{ exercise_grammar_points : maps
+    lesson_grammar_points ||--o{ exercise_grammar_points : targets
+    lesson_plans ||--o{ media_assets : owns
+    media_assets ||--o{ skill_tasks : plays
+    lesson_grammar_points ||--o{ skill_tasks : trains
+    exercise_sessions ||--o| study_progress : resumes
+    exercise_sessions ||--o{ skill_attempts : records
+    users ||--o{ grammar_mastery : tracks
+    lesson_grammar_points ||--o{ grammar_mastery : measures
 

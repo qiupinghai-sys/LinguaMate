@@ -154,7 +154,7 @@ public class HistoryApi {
         if(courseId!=null) {sql+=" AND v.course_id=:course";args.addValue("course",courseId);}
         return page(page,sql,"s.updated_at DESC,s.id DESC",args,(r,i)->new PracticeApi.Brief(
             r.getLong("id"),r.getLong("course_id"),r.getLong("version_id"),r.getString("title"),r.getString("status"),
-            r.getInt("graded"),r.getInt("question_count"),instant(r,"updated_at")));
+            r.getInt("graded"),r.getInt("question_count"),instant(r,"updated_at"),r.getString("practice_mode")));
     }
 
     private ChatBrief brief(ResultSet r,int i) throws SQLException {

@@ -1,5 +1,16 @@
 # LinguaMate API設計書
 
+## Phase 4 增量 · v0.4.0
+
+见[练习题型契约](06-练习题型契约.md)。详情的 poolSkills、examSize 分别提供可用专项和独立测验数量。练习返回 selection 供同条件重开，session.mode 表示本轮模式，questionCount 是实际题数。原始答案 originalAnswer 仅在重做后出现，answer 保留最新值。feedback.mode=REVIEW 时不返回 correct，不记为错误或独立通过。短任务只结束本轮，课程完成接口仅允许已完成的 FULL 或 TEST。
+
+以下以 [OpenAPI](05-openapi.json) 为准，路径省略 /api/v1。旧版固定按版本开练，body 为 `{"versionId":"13"}`。新目录附带 code 和可选 series、lessonNo。GET /courses/{courseId} 的 plan 含有序 points、words、tasks 及按库存题序排列的 links（每组首个为主点）。可单查 /units/{pointCode} 和 /words。新任务的私有 accepted 与媒体载荷不会混入目录和轮次。旧 speaking 是为客户端 TTS 提供的朗读例句，不作保密听力题使用。
+
+1. POST /courses/{courseId}/practice-sessions 按登录账户与版本创建或返回活跃轮次。POST /practice-sessions/{sessionId}/answers 传 `{"questionId":"47","answer":"B"}`。这两个操作和技能提交均需 CSRF 和 Idempotency-Key。新请求支持 mode、pointCode、skill、difficulty 和 size，缺省为 FULL。
+2. GET /me/study-progress 取最近一轮未结束状态，无记录返回 204。GET /practice-sessions/{sessionId}/progress 读取本人历史版本。返回 revision 从 0 起，position 从 1 起。WRITTEN 是练习位置，REPEAT 是旧示范句序号，TASK 是新版任务序号。DONE 仅用于已结束的库存题轮次，不能借此完成课程。
+3. PUT 同一 /progress 带 CSRF 与 `{"revision":0,"step":"TASK","position":1}`。GET 同一轮次下的 /assets/{assetCode} 播放素材。POST /skill-attempts 用新键提交 `{"revision":1,"step":"TASK","position":1,"mode":"VOICE","assisted":false,"event":"ANSWER","answer":"映画を見たいです"}`。SKIP、UNRECOGNIZED 使用 NONE 且不传 answer。成功返回新状态，重放同键同载荷返回当前状态。results 是每个已尝试位置的最新结果，缺失表示无证据。TEXT 代替 SPEAKING 时记文字表达，辅助作答不计独立通过。不接收客户端自评或原始录音。
+4. 400 VALIDATION_ERROR 用于越界、无效模式或未知字段，401/403 用于会话或 CSRF 问题，跨账号按 404 RESOURCE_NOT_FOUND 处理。旧版本开练返回 409 VERSION_CHANGED，陈旧游标返回 409 INVALID_STATE（先刷新再决定是否重试），同键不同内容返回 409 IDEMPOTENCY_CONFLICT。错误示例 `{"code":"VERSION_CHANGED","message":"课程已更新","requestId":"example-13"}`。
+
 **LM-API-05 · v0.2 · 2026-12-27**
 
 [OpenAPI 3.0.3 定义](05-openapi.json) · [基本设计](../architecture/01-系统基本设计书.md) · [画面设计](../ui/03-画面設計書.md) · [数据库设计](../database/04-DB設計書.md) · [需求基线](../../要件定義.docx)

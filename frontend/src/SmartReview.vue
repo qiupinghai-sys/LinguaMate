@@ -17,28 +17,28 @@ onMounted(load)
 </script>
 <template>
   <div class="reviews" aria-live="polite">
-    <div v-if="failed" role="alert">复习计划暂时无法加载。 <button @click="load">重试</button></div>
-    <p v-else-if="!queue">正在整理复习计划…</p>
+    <div v-if="failed" role="alert">復習予定を読み込めません。 <button @click="load">再試行</button></div>
+    <p v-else-if="!queue">復習予定を確認中…</p>
     <template v-else>
       <div class="banner">
-        <small>{{compact?'智能复习':'今日计划'}}　/　{{queue.today}}</small>
-        <h2>{{!queue.items.length?'从第一轮练习开始':due.length?'今天复习 '+due.length+' 节课':'今天的复习已完成'}}</h2>
-        <p>{{!queue.items.length?'完成一轮练习后，这里会根据错题和练习日期安排复习。':due.length?'先回顾上轮错题，再进入课程重新练习。':'下一次复习日期为 '+upcoming[0]?.dueDate+'。'}}</p>
-        <RouterLink class="go" v-if="compact&&queue.items.length" to="/review">查看复习计划 →</RouterLink>
-        <RouterLink class="go" v-else-if="!due.length" to="/courses">浏览课程 →</RouterLink>
+        <small>{{compact?'復習':'今日の予定'}}　/　{{queue.today}}</small>
+        <h2>{{!queue.items.length?'まずは練習してみましょう':due.length?'今日の復習は '+due.length+' レッスン':'今日の復習は完了です'}}</h2>
+        <p>{{!queue.items.length?'練習を終えると、間違いと練習日に合わせて復習予定が決まります。':due.length?'前回の間違いを確認して、もう一度練習しましょう。':'次の復習日　'+upcoming[0]?.dueDate+'。'}}</p>
+        <RouterLink class="go" v-if="compact&&queue.items.length" to="/review">予定を見る →</RouterLink>
+        <RouterLink class="go" v-else-if="!due.length" to="/courses">レッスンを探す →</RouterLink>
       </div>
       <template v-if="!compact">
-        <template v-for="group in [{title:'今日待复习',items:due},{title:'接下来',items:upcoming}]" :key="group.title">
+        <template v-for="group in [{title:'今日の復習',items:due},{title:'今後の予定',items:upcoming}]" :key="group.title">
           <h3 v-if="group.items.length">{{group.title}}</h3>
           <article v-for="item in group.items" :key="item.courseId">
-            <div><small>{{item.level}}　·　{{item.errors?'上轮错题 '+item.errors+' 道':item.dueDate+' 复习'}}</small>
+            <div><small>{{item.level}}　·　{{item.errors?'前回の間違い '+item.errors+' 問':item.dueDate+' 復習'}}</small>
               <h3 lang="ja">{{item.title}}</h3></div>
-            <RouterLink :to="'/results/'+item.sessionId">回顾上轮</RouterLink>
-            <RouterLink class="go" :to="'/courses/'+item.courseId">复习课程 →</RouterLink>
+            <RouterLink :to="'/results/'+item.sessionId">前回の結果</RouterLink>
+            <RouterLink class="go" :to="'/courses/'+item.courseId">復習する →</RouterLink>
           </article>
         </template>
-        <details><summary>复习日期如何安排？</summary>
-          只看当前版本已批改完的练习。上轮有错题时立即推荐。连续无错时，间隔依次为 1、3、7、14、30 天，之后保持 30 天。按东京日期计算。
+        <details><summary>復習日はどう決まりますか？</summary>
+          最新版の採点済みの練習が対象です。間違いがあればすぐに復習できます。全問正解が続くと、間隔は1、3、7、14、30日と延び、その後は30日ごとになります。日本時間で計算します。
         </details>
       </template>
     </template>

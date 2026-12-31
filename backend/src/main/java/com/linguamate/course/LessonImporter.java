@@ -16,7 +16,9 @@ public class LessonImporter {
     private final ObjectMapper json;
     private final Validator validator;
 
-    public LessonImporter(JdbcTemplate db, ObjectMapper mapper, Validator validator) {
+    private final PlanStore plans;
+    public LessonImporter(JdbcTemplate db, ObjectMapper mapper, Validator validator,PlanStore plans) {
+        this.plans=plans;
         this.db=db;
         this.json=mapper.copy().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
@@ -42,6 +44,7 @@ public class LessonImporter {
     @Transactional
     public List<String> run(String source, boolean publish) {
         var book=parse(source);
+        plans.validate(book);
         List<String> changes=new ArrayList<>();
         for(var s: book.scenes()) {
             var existing=db.query("SELECT * FROM conversation_scenarios WHERE code=?",
@@ -67,7 +70,9 @@ public class LessonImporter {
             }
             if(l.version()<=last) throw new IllegalArgumentException("Increment version for "+l.code());
             changes.add((last==0?"NEW ":"UPDATE ")+l.code()+" v"+last+" -> v"+l.version()
-                +" ("+l.questions().size()+" questions) "+diff(previous,l));
+                +" ("+l.questions().size()+" questions) "+diff(previous,l)
+                +(l.plan()==null?"":" ["+l.level()+" #"+l.plan().lessonNo()+", "+l.plan().points().size()
+                    +" points, "+l.plan().words().size()+" words, "+l.plan().tasks().size()+" tasks]"));
             if(publish) save(course,l);
         }
         return changes;
@@ -78,6 +83,7 @@ public class LessonImporter {
         JsonNode old=json.valueToTree(before), now=json.valueToTree(after);
         var fields=new ArrayList<String>();
         now.fieldNames().forEachRemaining(k->{if(!now.get(k).equals(old.get(k))) fields.add(k);});
+        if(before.plan()!=null && after.plan()==null && !fields.contains("plan"))fields.add("plan");
         return String.join(", ",fields);
     }
 
@@ -95,16 +101,28 @@ public class LessonImporter {
             INSERT INTO grammar_examples(version_id,position_no,sentence_ja,translation_zh) VALUES(?,?,?,?)
             """,version,++pos,e.japanese(),e.chinese());
         pos=0;
-        for(var q:l.questions()) db.update("""
-            INSERT INTO grammar_exercises(version_id,position_no,kind,prompt_text,options_json,answer_key,grading_mode,rubric,explanation)
-            VALUES(?,?,?,?,?,?,?,?,?)
-            """,version,++pos,q.kind().name(),q.prompt(),encode(q.options()),encode(q.answers()),
-            q.gradingMode().name(),q.rubric(),q.explanation());
+        for(var q:l.questions()){
+            String columns="version_id,position_no,kind,prompt_text,options_json,answer_key,grading_mode,rubric,explanation";
+            var values=new ArrayList<Object>(List.of(version,++pos,q.kind().name(),q.prompt(),encode(q.options()),encode(q.answers()),
+                q.gradingMode().name(),q.rubric(),q.explanation()));
+            if(q.spec()!=null){
+                columns+=",spec";
+                values.add(encode(q.spec()));
+            }
+            db.update("INSERT INTO grammar_exercises("+columns+") VALUES("+String.join(",",Collections.nCopies(values.size(),"?"))+")",values.toArray());
+        }
         pos=0;
+        plans.save(version,l.plan());
         for(var code:l.scenes()) db.update("""
             INSERT INTO course_scenarios(version_id,scenario_id,priority_no)
             VALUES(?,(SELECT id FROM conversation_scenarios WHERE code=?),?)
             """,version,code,++pos);
+    }
+
+    private ExerciseSpec spec(String raw){
+        if(raw==null)return null;
+        try{return json.readValue(raw,ExerciseSpec.class);}
+        catch(JsonProcessingException e){throw new IllegalStateException(e);}
     }
 
     private <T> List<T> list(String raw,Class<T> type) {
@@ -134,10 +152,10 @@ public class LessonImporter {
             var questions=db.query("SELECT * FROM grammar_exercises WHERE version_id=? ORDER BY position_no",
                 (q,n)->new Question(Kind.valueOf(q.getString("kind")),q.getString("prompt_text"),
                   list(q.getString("options_json"),Option.class),list(q.getString("answer_key"),String.class),
-                  Mode.valueOf(q.getString("grading_mode")),q.getString("rubric"),q.getString("explanation")),id);
+                  Mode.valueOf(q.getString("grading_mode")),q.getString("rubric"),q.getString("explanation"),spec(q.getString("spec"))),id);
             return new Lesson(r.getString("code"),number,r.getString("title"),r.getString("jlpt_level"),
               r.getString("category"),r.getString("summary"),r.getString("connection_rule"),r.getString("explanation_zh"),
-              r.getString("usage_notes"),r.getString("common_errors"),r.getString("comparison"),scenes,examples,questions);
+              r.getString("usage_notes"),r.getString("common_errors"),r.getString("comparison"),scenes,examples,questions,plans.history(id));
         },course,number);
     }
 }

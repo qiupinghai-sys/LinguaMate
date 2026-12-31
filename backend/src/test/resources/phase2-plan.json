@@ -1,0 +1,94 @@
+{
+  "series": "starter",
+  "lessonNo": 13,
+  "points": [
+    {
+      "title": "Nがほしいです",
+      "code": "hoshii",
+      "tier": "CORE",
+      "difficulty": 1,
+      "goal": "表达想要的物品",
+      "explanation": "用が标记物品"
+    },
+    {
+      "title": "Vたいです",
+      "code": "tai",
+      "tier": "CORE",
+      "difficulty": 1,
+      "goal": "表达想做的事",
+      "explanation": "接ます形去ます"
+    }
+  ],
+  "words": [
+    {
+      "code": "mizu",
+      "spelling": "水",
+      "reading": "みず",
+      "sense": "water",
+      "meaning": "水"
+    }
+  ],
+  "assets": [
+    {
+      "code": "audio",
+      "mime": "audio/wav",
+      "source": "test silence",
+      "license": "CC0",
+      "base64": "UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=="
+    }
+  ],
+  "tasks": [
+    {
+      "code": "hear",
+      "point": "hoshii",
+      "skill": "LISTENING",
+      "prompt": "何がほしいですか",
+      "asset": "audio",
+      "accepted": [
+        "水"
+      ]
+    },
+    {
+      "code": "say",
+      "point": "tai",
+      "skill": "SPEAKING",
+      "prompt": "希望を伝えよう",
+      "accepted": [
+        "水を飲みたいです"
+      ]
+    }
+  ],
+  "links": [
+    [
+      "hoshii"
+    ],
+    [
+      "tai"
+    ],
+    [
+      "hoshii"
+    ],
+    [
+      "tai"
+    ],
+    [
+      "hoshii"
+    ],
+    [
+      "tai"
+    ],
+    [
+      "hoshii"
+    ],
+    [
+      "tai"
+    ],
+    [
+      "hoshii"
+    ],
+    [
+      "tai",
+      "hoshii"
+    ]
+  ]
+}

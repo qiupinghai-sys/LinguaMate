@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import {computed,onBeforeUnmount,ref} from 'vue'
+import {onBeforeUnmount,ref} from 'vue'
 import {reading,compareReading} from './readings'
 
 import {capture} from './capture'
+import {prepareSound} from './practiceSound'
 
 type Recognition={
   onstart:()=>void
@@ -11,12 +12,13 @@ type Recognition={
   onspeechstart:()=>void
   onspeechend:()=>void
   interimResults:boolean
+  maxAlternatives:number
   continuous:boolean
   lang:string
   start():void
   stop():void
   abort():void
-  onresult:(event:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void
+  onresult:(event:{results:ArrayLike<ArrayLike<{transcript:string}>&{isFinal?:boolean}>})=>void
   onerror:(event:{error:string})=>void
   onend:()=>void
 }
@@ -26,12 +28,12 @@ const Recognizer=browser.SpeechRecognition??browser.webkitSpeechRecognition
 const synth=window.speechSynthesis
 const secure=window.isSecureContext
 const props=defineProps<{examples:{japanese:string,chinese:string}[]}>()
-const rows=ref(props.examples.map(ex=>({...ex,heard:'',passed:false,message:'',diff:undefined as ReturnType<typeof compareReading>|undefined,url:'',turn:0})))
-const count=computed(()=>rows.value.filter(row=>row.passed).length)
+const rows=ref(props.examples.map(ex=>({...ex,heard:'',played:false,message:'',diff:undefined as ReturnType<typeof compareReading>|undefined,url:'',turn:0})))
+const emit=defineEmits<{passed:[],incorrect:[]}>()
 const playing=ref(-1),listening=ref(-1)
 let speech:SpeechSynthesisUtterance|undefined, mic:Recognition|undefined
 let endReading=()=>{}
-let autoStop:number|undefined
+let autoStop:number|undefined,watchdog:number|undefined
 let timeout:number|undefined, input:ReturnType<typeof capture>|undefined
 const phase=ref<'preparing'|'ready'|'waiting'>('preparing')
 const volume=ref(0),meter=ref(false),recording=ref(false)
@@ -40,6 +42,8 @@ function pauseReplay(except?:EventTarget|null){
   for(const player of players.value)if(player!==except)player.pause()
 }
 function release(){
+  window.clearTimeout(watchdog)
+  watchdog=undefined
   window.clearTimeout(autoStop)
   endReading=()=>{}
   window.clearTimeout(timeout)
@@ -62,7 +66,7 @@ function play(i:number){
   stopAudio()
   pauseReplay()
   const row=rows.value[i]
-  row.message=''
+  if(!row.heard)row.message=''
   const utterance=new SpeechSynthesisUtterance(row.japanese)
   utterance.lang='ja-JP'
   utterance.rate=0.85
@@ -73,14 +77,16 @@ function play(i:number){
     if(speech!==utterance)return
     speech=undefined
     playing.value=-1
-    if(error)row.message='播放失败，请检查系统是否已安装日语语音。'
+    if(error)row.message='再生できません。日本語音声の設定をご確認ください。'
+    else row.played=true
   }
   utterance.onend=()=>finish()
   utterance.onerror=()=>finish(true)
   try{synth.speak(utterance)}catch{finish(true)}
 }
 async function listen(i:number){
-  if(!Recognizer)return
+  if(!Recognizer||!rows.value[i].played)return
+  prepareSound()
   if(mic){
     const active=mic
     if(phase.value==='preparing'){
@@ -104,6 +110,7 @@ async function listen(i:number){
   session.lang='ja-JP'
   session.continuous=true
   session.interimResults=true
+  session.maxAlternatives=3
   mic=session
   listening.value=i
   function finish(message:string){
@@ -113,12 +120,19 @@ async function listen(i:number){
   }
   let detected=false
   function diagnosis(){
-    if(phase.value==='preparing')return '识别服务未就绪，请检查网络或换用支持日语识别的浏览器。'
-    if(!detected&&input?.silent())return '麦克风音量过低，请检查静音开关和浏览器的输入设备。'
-    return detected||meter.value?'未识别出日语文字，请确认收音清晰后再试。':'识别服务没有返回文字，请检查麦克风和网络。'
+    if(phase.value==='preparing')return '音声認識を準備できません。通信環境と日本語対応をご確認ください。'
+    if(!detected&&input?.silent())return '音量が小さすぎます。ミュートと入力設定をご確認ください。'
+    return detected||lastVoice?'音声を文字にできませんでした。採点対象外です。録音を確認するか再試行してください。':'認識できません。マイクと通信環境をご確認ください。'
   }
   let completed='',segment='',rapidEnds=0,started=Date.now()
   let lastVoice=0,voiceFrames=0
+  let interim=false,emptyEnds=0
+  function watchForText(){
+    if(watchdog!==undefined||completed||segment)return
+    watchdog=window.setTimeout(()=>{
+      if(mic===session&&phase.value==='ready'&&!completed&&!segment)endReading()
+    },8000)
+  }
   function scheduleEnd(){
     if(mic!==session||phase.value!=='ready')return
     window.clearTimeout(autoStop)
@@ -140,11 +154,18 @@ async function listen(i:number){
     if(mic!==session)return
     const text=(completed+segment).trim()
     if(!text)return finish(diagnosis())
+    if(interim&&reading(text)!==reading(row.japanese))
+      return finish('認識結果が確定しませんでした。採点対象外です。もう一度お試しください。')
     row.heard=text
     const match=reading(text)===reading(row.japanese)
-    if(match)row.passed=true
-    else row.diff=compareReading(row.japanese,text)
-    finish(match?'跟读正确！':'识别内容与例句不同，请对照红色部分再读一次。')
+    if(match){
+      finish('')
+      emit('passed')
+      return
+    }
+    row.diff=compareReading(row.japanese,text)
+    finish('不正解')
+    emit('incorrect')
   }
   endReading=()=>{
     if(mic!==session||phase.value!=='ready')return
@@ -155,7 +176,7 @@ async function listen(i:number){
       if(mic!==session)return
       grade()
       session.abort()
-    },segment||completed?1200:3500)
+    },interim?2500:segment||completed?1200:2000)
     session.stop()
   }
   function ready(){
@@ -169,40 +190,59 @@ async function listen(i:number){
   session.onstart=ready
   session.onsoundstart=()=>{detected=true}
   session.onspeechstart=()=>{
-    if(mic===session)window.clearTimeout(autoStop)
+    if(mic===session){
+      window.clearTimeout(autoStop)
+      watchForText()
+    }
   }
   session.onspeechend=scheduleEnd
   session.onresult=e=>{
     if(session!==mic)return
     // Each event contains the full result list for this recognition session.
-    segment=Array.from(e.results,result=>result[0]?.transcript??'').join('')
+    const results=Array.from(e.results)
+    interim=results.some(result=>result.isFinal===false)
+    const target=reading(row.japanese)
+    let candidates=['']
+    for(const result of results){
+      const alternatives=Array.from(result,a=>a.transcript)
+      candidates=candidates.flatMap(prefix=>alternatives.map(t=>prefix+t))
+        .filter(t=>target.startsWith(reading(completed+t))).slice(0,12)
+    }
+    segment=candidates.find(t=>reading(completed+t)===target)
+      ??results.map(result=>result[0]?.transcript??'').join('')
+    if(segment)emptyEnds=0
     scheduleEnd()
   }
   session.onerror=e=>{
     if(session!==mic)return
-    if(e.error==='no-speech'&&phase.value!=='preparing')return
-    const tips:Record<string,string>={
-      'not-allowed':'请允许浏览器使用麦克风后重试。',
-      'service-not-allowed':'浏览器未开放语音识别，请换用支持日语识别的浏览器。',
-      'audio-capture':'无法使用麦克风，请检查设备连接。',
-      'no-speech':diagnosis(),
-      'language-not-supported':'当前识别服务不支持日语，请更换浏览器。',
-      'network':'语音识别服务连接失败，请检查网络后重试。'
+    if(e.error==='no-speech'&&phase.value!=='preparing'){
+      if(completed||segment)return grade()
+      return finish(diagnosis())
     }
-    finish(tips[e.error]??'无法识别，请确认浏览器支持日语语音识别。')
+    const tips:Record<string,string>={
+      'not-allowed':'マイクの使用を許可してください。',
+      'service-not-allowed':'音声認識が許可されていません。iPhoneではSafariで開いてください。',
+      'audio-capture':'マイクの接続をご確認ください。',
+      'no-speech':diagnosis(),
+      'language-not-supported':'日本語に対応したブラウザをお使いください。',
+      'network':'通信環境を確認して再試行してください。'
+    }
+    finish(tips[e.error]??'日本語音声認識への対応をご確認ください。')
   }
   session.onend=()=>{
     if(mic!==session)return
     if(phase.value==='waiting')return grade()
     if(phase.value==='preparing')return finish(diagnosis())
     if(reading(completed+segment)===reading(row.japanese))return grade()
+    if(!segment&&++emptyEnds>=2)return completed?grade():finish(diagnosis())
+    if(interim)return grade()
     // Some browsers end even continuous recognition after a pause.
     completed+=segment
     segment=''
     rapidEnds=Date.now()-started<1000?rapidEnds+1:0
-    if(rapidEnds>=3)return finish('识别服务反复中断，请检查网络后重试。')
+    if(rapidEnds>=3)return finish('認識が中断されました。通信環境をご確認ください。')
     started=Date.now()
-    try{session.start()}catch{finish('识别服务中断，请重新跟读。')}
+    try{session.start()}catch{finish('認識が中断されました。もう一度話してください。')}
   }
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true})
@@ -216,6 +256,7 @@ async function listen(i:number){
       if(value<8){voiceFrames=0;return}
       if(++voiceFrames>=3){
         lastVoice=Date.now()
+        if(voiceFrames===3)watchForText()
       }
     },url=>{
       if(row.turn===turn)row.url=url
@@ -225,15 +266,15 @@ async function listen(i:number){
     recording.value=input.recording
     timeout=window.setTimeout(()=>{
       if(mic!==session)return
-      finish('识别服务启动超时，请检查网络后重试。')
+      finish('接続がタイムアウトしました。通信環境をご確認ください。')
       session.abort()
     },10000)
     session.start()
   }catch(error){
     const name=error instanceof Error?error.name:''
-    finish(name==='NotAllowedError'?'请允许网站和系统使用麦克风后重试。':
-      name==='NotFoundError'?'没有找到麦克风，请连接设备后重试。':
-      name==='NotReadableError'?'无法读取麦克风，请检查设备是否被其他应用占用。':'无法启动跟读，请检查麦克风和浏览器设置。')
+    finish(name==='NotAllowedError'?'端末とサイトでマイクの使用を許可してください。':
+      name==='NotFoundError'?'マイクを接続してください。':
+      name==='NotReadableError'?'別のアプリがマイクを使用していないか確認してください。':'マイクとブラウザの設定をご確認ください。')
   }
 }
 onBeforeUnmount(()=>{
@@ -250,61 +291,83 @@ onBeforeUnmount(()=>{
 </script>
 <template>
   <div v-if="rows.length" class="speaking">
-    <div class="heading"><h3>语音跟读</h3><b>已通过 {{count}} / {{rows.length}}</b></div>
-    <p>先听示范，再点「开始跟读」读出整句。系统按识别内容判断，不评重音。</p>
-    <small v-if="!synth">浏览器不支持播放示范。</small>
-    <small v-if="!Recognizer || !secure">请通过 HTTPS 或本机地址使用支持日语语音识别的浏览器。</small>
-    <small v-else>跟读时浏览器可能将语音发送到其识别服务。录音仅在本页临时回放，重录或离开后清除。</small>
+    <details class="help">
+      <summary aria-label="使い方と音声の取り扱い">ⓘ</summary>
+      お手本を聞いて、同じ文を話しましょう。何度でも聞けます。音声がブラウザの認識サービスに送信される場合があります。録音は録り直すかページを離れると消えます。
+    </details>
+    <small v-if="!synth">音声を再生できません。</small>
+    <small v-else-if="!secure">HTTPSで開いてください。</small>
+    <small v-else-if="!Recognizer">音声認識に未対応です。iPhoneではSafariで開いてください。</small>
     <div v-for="(row,i) in rows" :key="i" class="sentence">
-      <strong lang="ja"><span>{{row.passed?'✓':i+1}}</span>{{row.japanese}}</strong>
-      <p>{{row.chinese}}</p>
+
+      <div class="wave" aria-hidden="true" :class="{active:playing===i||listening===i}">
+        <i v-for="(h,n) in [6,12,20,12,26,40,20,34,52,64,38,22,42,30,16,26,16,10,6]" :key="n" :style="{height:h+'px',animationDelay:(n%5)*-0.13+'s'}"></i>
+      </div>
+      <h3>{{listening===i?(phase==='ready'?'話してください':phase==='waiting'?'認識中…':'準備中…'):playing===i?'再生中…':row.played&&Recognizer&&secure?'まねして話そう':'聞いてみよう'}}</h3>
       <div class="controls">
-        <button class="play" :disabled="!synth||listening>=0" @click="play(i)">{{playing===i?'■ 停止播放':'▶ 播放示范'}}</button>
-        <button :disabled="!Recognizer||!secure||playing>=0||phase==='waiting'&&listening===i||(listening>=0&&listening!==i)" @click="listen(i)">
-          {{listening===i?(phase==='preparing'?'取消':phase==='waiting'?'识别中…':'结束跟读'):row.heard||row.url?'再读一次':'开始跟读'}}
+        <button :class="{secondary:row.played&&playing!==i&&Recognizer&&secure}" :disabled="!synth||listening>=0" @click="play(i)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="playing===i" d="M6 6h12v12H6z"/><path v-else d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg>
+          {{playing===i?'停止':row.played?'もう一度':'聞く'}}
+        </button>
+        <button :class="{recording:listening===i}" :disabled="!row.played||!Recognizer||!secure||playing>=0||phase==='waiting'&&listening===i||(listening>=0&&listening!==i)" @click="listen(i)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0 M12 18v4"/></svg>
+          {{listening===i?(phase==='preparing'?'取消':phase==='waiting'?'認識中':'終了'):'話す'}}
         </button>
       </div>
-      <label v-if="listening===i&&meter">麦克风音量 <progress max="100" :value="volume"/></label>
+      <label v-if="listening===i&&meter">マイク音量 <progress max="100" :value="volume"/></label>
       <div v-if="row.url&&listening<0&&playing<0">
-        <small>回听我的录音</small>
-        <audio ref="players" controls :src="row.url" @play="pauseReplay($event.target)" aria-label="回听我的录音"/>
+        <small>録音を聞く</small>
+        <audio ref="players" controls :src="row.url" @play="pauseReplay($event.target)" aria-label="録音を聞く"/>
       </div>
       <div role="status">
         <template v-if="listening===i">
-          <p v-if="phase==='preparing'">正在准备，请允许使用麦克风，稍等再读…</p>
-          <b v-else-if="phase==='ready'">请开始跟读，读完后会自动结束。也可手动结束，最长 90 秒。</b>
-          <p v-else>正在识别日语…</p>
-          <small v-if="phase==='ready'&&!recording">当前浏览器无法录音回放。</small>
+          <small v-if="phase==='preparing'">マイクを許可してください。</small>
+          <small v-if="phase==='ready'">自動停止・最長90秒</small>
+          <small v-if="phase==='ready'&&!recording">録音の再生に対応していません。</small>
         </template>
-        <p v-if="row.heard">识别结果　<span lang="ja">{{row.heard}}</span></p>
+        <b v-if="row.message" :class="{warn:!row.heard||row.diff}">{{row.message}}</b>
+        <template v-if="row.diff">
+          <p>正解　<strong lang="ja">{{row.japanese}}</strong></p>
+          <p>{{row.chinese}}</p>
+        </template>
+        <p v-if="row.heard">あなたの発話　<span lang="ja">{{row.heard}}</span></p>
         <div v-if="row.diff" class="comparison">
-          <b>读音相似度 {{row.diff.similarity}}%</b>
+          <b>読みの一致率 {{row.diff.similarity}}%</b>
           <div class="alignment">
-            <span>标准<br>识别</span>
+            <span>お手本<br>認識</span>
             <span v-for="(pair,n) in row.diff.pairs" :key="n" lang="ja"
               :class="{difference:pair.kind}" :title="pair.kind">{{pair.target}}<br>{{pair.actual}}</span>
           </div>
-          <small>红色表示读音不同，识别行的「·」表示漏读，标准行的「·」表示多读。</small>
+          <small>赤は読みの違いです。認識欄の「·」は読み飛ばし、お手本欄の「·」は余分な音です。</small>
         </div>
-        <b v-if="row.message" :class="{warn:!row.heard||reading(row.heard)!==reading(row.japanese)}">{{row.message}}</b>
       </div>
     </div>
   </div>
 </template>
 <style scoped>
-.speaking{background:#f1f8f4;border-radius:18px;padding:clamp(16px,3vw,26px);margin:26px 0}
-.heading,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.heading{justify-content:space-between;margin-bottom:6px}
-b,strong span{color:#116454}
-p,small{color:#506e65}
+.speaking{position:relative;text-align:center;color:#506e65}
+.help{font-size:13px;text-align:left}
+.help summary{position:absolute;top:-36px;right:-10px;display:grid;place-items:center;width:44px;height:44px;font-size:21px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.help[open]{background:#f4f8f6;padding:12px;border-radius:12px;margin-top:6px}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:98px;margin-top:8px;background:radial-gradient(ellipse closest-side,#e1f6ee,transparent)}
+.wave i{background:#38a18a;width:4px;border-radius:6px}
+.wave i:nth-child(3n){background:#127460}
+@media(prefers-reduced-motion:no-preference){
+  .active i{animation:pulse .7s ease-in-out infinite alternate}
+  @keyframes pulse{from{transform:scaleY(.32)}to{transform:scaleY(1.2)}}
+}
+h3{color:#163e36;font-size:19px;margin:2px 0 20px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 12px;max-width:420px}
+.controls button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;min-height:56px;padding:8px 2px;font-weight:650}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.secondary,button:disabled{background:#eaf5f0;color:#116454}
+button:disabled{background:#f2f5f4;color:#718981;cursor:default}
+.recording{background:#b63f43}
+b{color:#116454}
 small{display:block;margin-top:4px}
-.sentence{border-top:1px solid #cddfd6;padding-top:16px;margin-top:18px}
 strong{font-size:19px}
-strong span{margin-right:12px}
-.controls{margin:12px 0 6px}
-button{padding:9px 15px}
-.play{color:#116454;border:1px solid #86b3a4;background:white}
-button:disabled{opacity:.5;cursor:default}
+.warn{display:block;font-weight:500;font-size:14px;background:#fff6eb;border-radius:12px;padding:10px}
 label{display:flex;align-items:center;gap:12px;font-size:14px}
 progress{accent-color:#116454;flex:1;min-width:0;height:16px}
 audio{width:100%;max-width:360px;height:40px;margin:6px 0}

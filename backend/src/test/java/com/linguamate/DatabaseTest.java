@@ -29,16 +29,16 @@ class DatabaseTest {
         assertThat(sql.queryForObject("""
             SELECT count(*) FROM information_schema.columns WHERE table_schema=database()
             AND table_name <> 'flyway_schema_history' AND data_type='timestamp' AND datetime_precision=3
-            """,Integer.class)).isEqualTo(39);
+            """,Integer.class)).isEqualTo(41);
         assertThat(sql.queryForObject("""
             SELECT count(*) FROM information_schema.columns WHERE table_schema=database()
             AND data_type IN ('date','datetime','time')
             """,Integer.class)).isZero();
         assertThat(sql.queryForObject("select database()", String.class)).isEqualTo("linguamate_test");
-        assertThat(sql.queryForObject("select count(*) from information_schema.tables where table_schema=database() and table_name <> 'flyway_schema_history'", Integer.class)).isEqualTo(17);
+        assertThat(sql.queryForObject("select count(*) from information_schema.tables where table_schema=database() and table_name <> 'flyway_schema_history'", Integer.class)).isEqualTo(28);
         String count = "select count(*) from information_schema.table_constraints where table_schema=database() and constraint_type=?";
-        assertThat(sql.queryForObject(count, Integer.class, "FOREIGN KEY")).isEqualTo(23);
-        assertThat(sql.queryForObject(count, Integer.class, "CHECK")).isEqualTo(34);
+        assertThat(sql.queryForObject(count, Integer.class, "FOREIGN KEY")).isEqualTo(38);
+        assertThat(sql.queryForObject(count, Integer.class, "CHECK")).isEqualTo(45);
         assertThat(sql.queryForObject("select count(*) from flyway_schema_history where version='1' and success=1", Integer.class)).isOne();
     }
 

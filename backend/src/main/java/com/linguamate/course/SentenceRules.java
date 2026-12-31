@@ -7,7 +7,8 @@ import java.text.Normalizer;
 final class SentenceRules {
     private static String normalize(String text) {
         return Normalizer.normalize(text,Normalizer.Form.NFKC)
-            .replaceAll("(?U)\\s+","").replaceFirst("[。.!?]+$","");
+            .replaceAll("(?U)[\\s、,]+","").replaceFirst("[。.!?]+$","")
+            .replace("私","わたし").replace("下さい","ください");
     }
 
     static boolean accepts(JsonNode question,String answer) {

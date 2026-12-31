@@ -20,19 +20,19 @@ async function load(){
 onMounted(load)
 </script>
 <template>
-  <RouterLink to="/history?type=CONVERSATION">← 对话记录</RouterLink>
-  <p v-if="failed" role="alert">暂时无法读取对话。 <button @click="load">重试</button></p>
+  <RouterLink to="/history?type=CONVERSATION">← 会話記録</RouterLink>
+  <p v-if="failed" role="alert">会話を読み込めません。 <button @click="load">再試行</button></p>
   <article v-else-if="chat">
     <h2>{{chat.conversation.title}}</h2>
     <p v-if="chat.review">{{chat.review.summary}}<br>{{chat.review.advice}}</p>
-    <p v-else-if="chat.conversation.status==='REVIEW_PENDING'">正在生成复盘。</p>
-    <p v-else-if="chat.conversation.status==='REVIEW_FAILED'">复盘暂不可用，仍可查看原文。</p>
-    <h3>对话原文 · 只读</h3>
+    <p v-else-if="chat.conversation.status==='REVIEW_PENDING'">振り返りを作成中です。</p>
+    <p v-else-if="chat.conversation.status==='REVIEW_FAILED'">振り返りを表示できません。会話は確認できます。</p>
+    <h3>会話 · 閲覧のみ</h3>
     <p v-for="m in chat.messages" :key="m.id" :id="'message-'+m.id" :class="{target:m.id===route.query.messageId}">
-      <b>{{m.speaker==='USER'?'我':'助手'}}</b><br>{{m.body||(m.status==='PENDING'?'生成中':'消息暂不可用')}}
+      <b>{{m.speaker==='USER'?'自分':'アシスタント'}}</b><br>{{m.body||(m.status==='PENDING'?'生成中':'表示できません')}}
     </p>
   </article>
-  <p v-else>正在加载对话…</p>
+  <p v-else>会話を読み込み中…</p>
 </template>
 <style scoped>
 p{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-radius:16px;margin:12px 0;padding:16px}
