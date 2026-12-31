@@ -53,10 +53,18 @@ const intro=computed(()=>introductions[current.value])
 const page=ref(0)
 const drills=computed(()=>{
   const first={japanese:example.value[3],chinese:example.value[5],hiddenPrefix:''}
-  return current.value===1?[first,
+  if(current.value!==1)return [first]
+  const practice=[first,
     {japanese:'食べたい。',chinese:'想吃。',hiddenPrefix:''},
     {japanese:'行きたい。',chinese:'想去。',hiddenPrefix:'行き'}
-  ]:[first]
+  ]
+  const review=practice.map(item=>({
+    ...item,hiddenPrefix:item.japanese.replace(/たい。$/,''),chinesePrompt:true
+  }))
+  return [...practice,...review,
+    {japanese:'飲みたい。',chinese:'想喝。',chinesePrompt:true,hideAll:true},
+    {japanese:'寝たい。',chinese:'想睡。',chinesePrompt:true,hideAll:true}
+  ]
 })
 const stepCount=computed(()=>2+drills.value.length)
 const passed=ref(false)

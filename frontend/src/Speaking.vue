@@ -40,7 +40,7 @@ async function loadDictionary(){
   }
 }
 if(secure&&Recognizer)void loadDictionary()
-const props=defineProps<{studio?:boolean,paused?:boolean,examples:{japanese:string,chinese:string,hiddenPrefix?:string}[]}>()
+const props=defineProps<{studio?:boolean,paused?:boolean,examples:{japanese:string,chinese:string,hiddenPrefix?:string,chinesePrompt?:boolean,hideAll?:boolean}[]}>()
 const rows=ref(props.examples.map(ex=>({...ex,locked:[] as boolean[],retry:false,played:false,message:'',url:'',turn:0})))
 const emit=defineEmits<{passed:[],replayed:[correct:boolean]}>()
 const playing=ref(-1),listening=ref(-1)
@@ -143,10 +143,13 @@ function play(i:number,follow=false,replay=false){
   pauseReplay()
   const row=rows.value[i]
   row.message=''
-  const utterance=new SpeechSynthesisUtterance(row.japanese)
-  utterance.lang='ja-JP'
+  const chinese=row.chinesePrompt&&!replay
+  if(replay&&row.chinesePrompt)revealed.value=true
+  const utterance=new SpeechSynthesisUtterance(chinese?row.chinese:row.japanese)
+  utterance.lang=chinese?'zh-CN':'ja-JP'
   utterance.rate=0.85
-  utterance.voice=synth.getVoices().find(v=>/^ja([-_]|$)/i.test(v.lang))??null
+  const language=chinese?/^zh[-_](CN|Hans)([-_]|$)/i:/^ja([-_]|$)/i
+  utterance.voice=synth.getVoices().find(v=>language.test(v.lang))??null
   speech=utterance
   playing.value=i
   function finish(error=false){
@@ -458,8 +461,8 @@ onBeforeUnmount(()=>{
 
       <div class="cue" role="status">
         <span v-if="paused">Ⅱ　已暂停</span>
-        <span v-else-if="playing===i&&!row.retry&&!readingComplete(row.locked)">{{studio?'听示范':'お手本を聞こう'}}</span>
-        <span v-else-if="studio&&listening===i" class="live">{{phase==='ready'?(row.locked.includes(false)&&row.locked.includes(true)?'继续读灰色部分':'现在说'):phase==='waiting'?'识别中…':'准备麦克风…'}}</span>
+        <span v-else-if="playing===i&&!row.retry&&!readingComplete(row.locked)">{{row.chinesePrompt?'听中文，说日语':studio?'听示范':'お手本を聞こう'}}</span>
+        <span v-else-if="studio&&listening===i" class="live">{{phase==='ready'?(row.locked.includes(false)&&row.locked.includes(true)?'继续读灰色部分':row.chinesePrompt?'请用日语回答':'现在说'):phase==='waiting'?'识别中…':'准备麦克风…'}}</span>
         <span v-else-if="listening===i" class="live">{{phase==='ready'?'今、話してください':phase==='waiting'?'判定中…':'マイク準備中…'}}</span>
         <span v-else-if="row.retry" class="miss">×　{{studio?'还不太对':'もう少し'}}</span>
         <span v-else-if="readingComplete(row.locked)" class="pass">✓　{{studio?'正确':'正解！'}}</span>
@@ -467,7 +470,10 @@ onBeforeUnmount(()=>{
         <span v-else>{{row.played?'まねして話そう':'聞いてみよう'}}</span>
       </div>
       <h3 lang="ja" :class="{complete:row.retry||readingComplete(row.locked)}">
-        <button v-if="highlights[i].masked" class="blank" aria-label="显示隐藏的动词" @click="revealed=true"></button><span v-for="(part,n) in highlights[i].parts" :key="n" :class="{matched:part.matched}">{{part.text}}</span>
+        <button v-if="highlights[i].masked" class="blank" aria-label="显示隐藏的动词" @click="revealed=true"></button><template v-for="(part,n) in highlights[i].parts" :key="n">
+          <span v-if="row.hideAll&&!revealed&&!part.matched" class="blank concealed" :style="{width:part.text.length+'em'}" aria-label="待回答"></span>
+          <span v-else :class="{matched:part.matched}">{{part.text}}</span>
+        </template>
       </h3>
       <div class="translation" lang="zh">{{row.chinese}}</div>
       <div v-if="!studio" class="controls">
@@ -513,6 +519,7 @@ summary::-webkit-details-marker{display:none}
 h3{color:#8895a5;font-size:clamp(24px,6.8vw,32px);line-height:1.55;margin:22px 0 8px;overflow-wrap:anywhere}
 .matched{color:#2155eb}
 .speaking .blank{display:inline-block;vertical-align:middle;width:2em;height:1.23em;min-height:0;margin:0 .09em .12em 0;padding:0;border:0;border-radius:.18em;background:#d2d8e4;font-size:inherit}
+.speaking .concealed{margin-right:0;max-width:100%}
 .complete .matched{color:#07946e}
 .translation{font-size:16px;color:#31433f;margin-bottom:28px}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 12px;max-width:420px}
