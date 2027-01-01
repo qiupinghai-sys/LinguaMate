@@ -40,7 +40,7 @@ async function loadDictionary(){
   }
 }
 if(secure&&Recognizer)void loadDictionary()
-const props=defineProps<{studio?:boolean,paused?:boolean,examples:{japanese:string,chinese:string,hiddenPrefix?:string,chinesePrompt?:boolean,hideAll?:boolean}[]}>()
+const props=defineProps<{studio?:boolean,paused?:boolean,examples:{japanese:string,chinese:string,hiddenPrefix?:string,hiddenWords?:string[],chinesePrompt?:boolean,hideAll?:boolean}[]}>()
 const rows=ref(props.examples.map(ex=>({...ex,locked:[] as boolean[],retry:false,played:false,message:'',url:'',turn:0})))
 const emit=defineEmits<{passed:[],replayed:[correct:boolean]}>()
 const playing=ref(-1),listening=ref(-1)
@@ -77,6 +77,23 @@ function stopAudio(){
 const revealed=ref(false)
 const highlights=computed(()=>rows.value.map(row=>{
   const parts=displayProgress(row.japanese,row.locked)
+  if(row.hiddenWords&&!revealed.value){
+    // Recognition may split a word into several kana or return the entire sentence.
+    const hidden=new Set<number>()
+    for(const word of row.hiddenWords){
+      const start=row.japanese.indexOf(word)
+      if(start>=0)for(let i=0;i<word.length;i++)hidden.add(start+i)
+    }
+    const pieces:{text:string,matched:boolean,blank:boolean}[]=[]
+    let offset=0
+    for(const part of parts)for(const text of part.text){
+      const blank=hidden.has(offset++)&&!part.matched
+      const last=pieces[pieces.length-1]
+      if(last&&last.blank===blank&&last.matched===part.matched)last.text+=text
+      else pieces.push({text,matched:part.matched,blank})
+    }
+    return {parts:pieces,masked:false}
+  }
   const prefix=row.hiddenPrefix
   if(!prefix||revealed.value||parts[0].matched)return {parts,masked:false}
   // Before the first recognition event the entire sentence is a single part.
@@ -471,7 +488,8 @@ onBeforeUnmount(()=>{
       </div>
       <h3 lang="ja" :class="{complete:row.retry||readingComplete(row.locked)}">
         <button v-if="highlights[i].masked" class="blank" aria-label="显示隐藏的词语" @click="revealed=true"></button><template v-for="(part,n) in highlights[i].parts" :key="n">
-          <span v-if="row.hideAll&&!revealed&&!part.matched" class="blank concealed" :style="{width:part.text.length+'em'}" aria-label="待回答"></span>
+          <span v-if="'blank' in part&&part.blank" class="blank concealed" aria-label="待回答"></span>
+          <span v-else-if="row.hideAll&&!revealed&&!part.matched" class="blank concealed" :style="{width:part.text.length+'em'}" aria-label="待回答"></span>
           <span v-else :class="{matched:part.matched}">{{part.text}}</span>
         </template>
       </h3>

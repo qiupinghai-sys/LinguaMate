@@ -49,7 +49,13 @@ function closeStudio(){
 const requested=Number(route.query.lesson)-1
 const current=ref(unit?index:units[requested]?requested:progress.example)
 const example=computed(()=>units[current.value])
-const stage=ref(current.value===1&&route.query.stage==='2'?2:1)
+const requestedStage=Number(route.query.stage)
+const stage=ref(current.value===1&&[2,3].includes(requestedStage)?requestedStage:1)
+const objectDrills=[
+  {japanese:'パンを食べたいです。',chinese:'我想吃面包。'},
+  {japanese:'水を飲みたいです。',chinese:'我想喝水。'},
+  {japanese:'本を読みたいです。',chinese:'我想看书。'}
+]
 const destinations=[
   {japanese:'学校へ行きたいです。',chinese:'我想去学校。'},
   {japanese:'公園へ行きたいです。',chinese:'我想去公园。'},
@@ -58,6 +64,16 @@ const destinations=[
 const intro=computed(()=>introductions[current.value])
 const page=ref(0)
 const drills=computed(()=>{
+  if(stage.value===3){
+    const review=objectDrills.map(item=>({
+      ...item,chinesePrompt:true,hiddenWords:item.japanese.replace(/たいです。$/,'').split('を')
+    }))
+    const ga={japanese:'水が飲みたいです。',chinese:'我想喝水。'}
+    return [...objectDrills,...review,ga,{...ga,chinesePrompt:true,hiddenWords:['水','飲み']},
+      {japanese:'寿司が食べたいです。',chinese:'我想吃寿司。',chinesePrompt:true,hideAll:true},
+      {japanese:'コーヒーが飲みたいです。',chinese:'我想喝咖啡。',chinesePrompt:true,hideAll:true}
+    ]
+  }
   if(stage.value===2){
     const review=destinations.map(item=>({
       ...item,hiddenPrefix:item.japanese.split('へ')[0],chinesePrompt:true
@@ -81,16 +97,29 @@ const drills=computed(()=>{
     {japanese:'寝たい。',chinese:'想睡。',chinesePrompt:true,hideAll:true}
   ]
 })
-const stepCount=computed(()=>2+drills.value.length)
+const gaPage=2+objectDrills.length*2
+const gaSection=computed(()=>stage.value===3&&page.value>=gaPage)
+const explanation=computed(()=>page.value<2||(gaSection.value&&page.value===gaPage))
+const drillIndex=computed(()=>page.value-2-Number(gaSection.value))
+const stepCount=computed(()=>2+drills.value.length+Number(stage.value===3))
 const studioTitle=computed(()=>{
-  const drill=drills.value[page.value-2]
+  const drill=drills.value[drillIndex.value]
   if(drill&&'hideAll' in drill&&drill.hideAll)return '听中文，说日语'
+  if(gaSection.value)return '＿が＿たいです'
+  if(stage.value===3)return '＿を＿たいです'
   return stage.value===2?'〜へ行きたいです':example.value[0]
 })
-const hasNextStage=computed(()=>current.value===1&&stage.value===1)
+const hasNextStage=computed(()=>current.value===1&&stage.value<3)
 const passed=ref(false)
 watch([current,open,page],()=>{passed.value=false})
 const paused=ref(false)
+const particleHelp=ref<HTMLDialogElement|null>(null)
+const helpOpen=ref(false)
+const timerPaused=computed(()=>paused.value||helpOpen.value)
+function showParticleHelp(){
+  particleHelp.value?.showModal()
+  helpOpen.value=true
+}
 const duration=5000
 let remaining=duration
 watch([current,open],()=>{
@@ -104,12 +133,13 @@ watch(page,()=>{
   remaining=duration
 })
 watchPostEffect(cleanup=>{
-  if(!studio.value||page.value>=2||paused.value)return
+  if(!studio.value||!explanation.value||timerPaused.value)return
+  const nextPage=page.value+1
   const start=performance.now()
-  const timer=window.setTimeout(()=>page.value++,remaining)
+  const timer=window.setTimeout(()=>page.value=nextPage,remaining)
   cleanup(()=>{
     clearTimeout(timer)
-    if(paused.value)remaining=Math.max(0,remaining-(performance.now()-start))
+    if(timerPaused.value)remaining=Math.max(0,remaining-(performance.now()-start))
   })
 })
 const attempt=ref(0)
@@ -135,14 +165,14 @@ watchPostEffect(cleanup=>{
 })
 function move(step:number){
   if(step===1&&hasNextStage.value&&page.value===stepCount.value-1){
-    stage.value=2
+    stage.value++
     page.value=0
     return
   }
-  if(step===-1&&stage.value===2){
+  if(step===-1&&stage.value>1){
     if(page.value>0)page.value--
     else{
-      stage.value=1
+      stage.value--
       page.value=stepCount.value-1
     }
     return
@@ -210,13 +240,35 @@ function move(step:number){
           </div>
           <div class="steps" role="group" :aria-label="`第 ${stage} 阶段，共 4 阶段`">
             <i v-for="n in 4" :key="n" :class="{filled:n<stage}">
-              <span v-if="n===stage" :key="current+'-'+page" :class="{timed:page<2,paused}"
+              <span v-if="n===stage" :key="current+'-'+page" :class="{timed:explanation,paused:timerPaused}"
                 :style="{'--start':page/stepCount,'--end':(page+1)/stepCount,transform:`scaleX(${(page+Number(passed))/stepCount})`}"/>
             </i>
           </div>
           <div class="center">
-            <div v-if="page<2" class="sheet intro" aria-live="polite">
-              <template v-if="stage===2&&page===0">
+            <div v-if="explanation" class="sheet intro" aria-live="polite">
+              <template v-if="gaSection">
+                <button class="particle-question" aria-label="查看を和が的区别" aria-haspopup="dialog" @click="showParticleHelp">?</button>
+                <dialog ref="particleHelp" class="particle-help" aria-labelledby="particle-title" @close="helpOpen=false">
+                  <h3 id="particle-title">「を」和「が」怎么选？</h3>
+                  <p><b>水を飲みたいです。</b><br>「を」标出动作的对象，平常说“我想喝水”就可以这样说。</p>
+                  <p><b>水が飲みたいです。</b><br>「が」可以突出想喝的东西。比如别人问“想喝茶还是水？”，你可以这样回答。</p>
+                  <p>这里两种说法都自然。去掉「たい」，说“我喝水”时，一般用「水を飲みます」。</p>
+                  <button autofocus @click="particleHelp?.close()">知道了</button>
+                </dialog>
+                <strong class="formula" lang="ja">水<em>を</em>飲みたいです。<br>水<em>が</em>飲みたいです。</strong>
+                <p>这里的「を」也可以换成「が」。<br>两句都表示“我想喝水”。</p>
+              </template>
+              <template v-else-if="stage===3&&page===0">
+                <strong lang="ja">＿を＿たいです。</strong>
+                <p>用来表达自己想吃什么、喝什么或做什么。</p>
+              </template>
+              <template v-else-if="stage===3">
+                <small>接续方法</small>
+                <strong class="formula">名词 + <em>を</em> + 动词词干 + <em>たいです</em></strong>
+                <p>去掉动词的「ます」，再加「たいです」。</p>
+                <p lang="ja">食べます → 食べたいです</p>
+              </template>
+              <template v-else-if="stage===2&&page===0">
                 <strong lang="ja">＿へ行きたいです。</strong>
                 <p>用来表达自己想去某个地方。</p>
               </template>
@@ -236,11 +288,11 @@ function move(step:number){
               </template>
             </div>
             <div v-else class="sheet">
-              <Speaking :key="current+'-'+page+'-'+attempt" studio :paused="paused" :examples="[drills[page-2]]" @passed="passed=true" @replayed="afterReplay"/>
+              <Speaking :key="current+'-'+page+'-'+attempt" studio :paused="paused" :examples="[drills[drillIndex]]" @passed="passed=true" @replayed="afterReplay"/>
               <button class="restart" @click="passed=false;attempt++">↻　重新开始</button>
             </div>
           </div>
-          <div v-if="page<2" class="bottom paging">
+          <div v-if="explanation" class="bottom paging">
             <button aria-label="上一页" :disabled="page===0&&stage===1" @click="page===0?move(-1):page--">‹</button>
             <button class="toggle" :aria-label="paused?'继续':'暂停'" @click="paused=!paused">{{paused?'▶':'Ⅱ'}}</button>
             <button aria-label="下一页" @click="page++">›</button>
@@ -301,6 +353,15 @@ button:disabled{opacity:.55}
 .intro{min-height:clamp(270px,41dvh,430px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .intro strong{font-size:clamp(26px,7.5vw,38px);line-height:1.45;color:#111827;text-wrap:balance}
 .intro .formula{font-size:clamp(20px,5.6vw,28px)}
+.intro{position:relative}
+.intro .particle-question{position:absolute;top:8px;right:10px;width:44px;height:44px;padding:0;background:transparent;color:#2453ef;font-size:0}
+.particle-question::before{content:'?';display:inline-block;border:1px solid;border-radius:50%;width:24px;line-height:24px;font-size:17px}
+.particle-help{margin:auto;border:0;border-radius:24px;padding:24px;width:min(400px,90vw);box-sizing:border-box;color:#111827;background:white}
+.particle-help::backdrop{background:#13214466}
+.particle-help h3{margin:0;font-size:19px}
+.intro .particle-help p{margin:16px 0;text-align:left;text-wrap:pretty;font-size:15px}
+.particle-help b{color:#2453ef}
+.particle-help button{width:100%;background:#2453ef;color:white;border-radius:24px}
 .intro em,.intro small{color:#2453ef;font-style:normal;font-weight:700}
 .intro p{margin:0;font-size:16px;line-height:1.7;color:#424959;text-wrap:balance}
 .paging button:first-child,.paging button:last-child{width:60px;min-height:60px;padding:0;color:#222b3d;font-size:32px}
