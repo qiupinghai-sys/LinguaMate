@@ -40,7 +40,7 @@ async function loadDictionary(){
   }
 }
 if(secure&&Recognizer)void loadDictionary()
-const props=defineProps<{studio?:boolean,paused?:boolean,examples:{japanese:string,chinese:string,hiddenPrefix?:string,hiddenWords?:string[],chinesePrompt?:boolean,hideAll?:boolean}[]}>()
+const props=defineProps<{studio?:boolean,paused?:boolean,examples:{japanese:string,chinese:string,prompt?:string,hiddenPrefix?:string,hiddenWords?:string[],chinesePrompt?:boolean,hideAll?:boolean}[]}>()
 const rows=ref(props.examples.map(ex=>({...ex,locked:[] as boolean[],retry:false,played:false,message:'',url:'',turn:0})))
 const emit=defineEmits<{passed:[],replayed:[correct:boolean]}>()
 const playing=ref(-1),listening=ref(-1)
@@ -161,8 +161,8 @@ function play(i:number,follow=false,replay=false){
   const row=rows.value[i]
   row.message=''
   const chinese=row.chinesePrompt&&!replay
-  if(replay&&row.chinesePrompt)revealed.value=true
-  const utterance=new SpeechSynthesisUtterance(chinese?row.chinese:row.japanese)
+  if(replay&&(row.chinesePrompt||row.prompt))revealed.value=true
+  const utterance=new SpeechSynthesisUtterance(replay?row.japanese:row.prompt??(chinese?row.chinese:row.japanese))
   utterance.lang=chinese?'zh-CN':'ja-JP'
   utterance.rate=0.85
   const language=chinese?/^zh[-_](CN|Hans)([-_]|$)/i:/^ja([-_]|$)/i
@@ -478,14 +478,15 @@ onBeforeUnmount(()=>{
 
       <div class="cue" role="status">
         <span v-if="paused">Ⅱ　已暂停</span>
-        <span v-else-if="playing===i&&!row.retry&&!readingComplete(row.locked)">{{row.chinesePrompt?'听中文，说日语':studio?'听示范':'お手本を聞こう'}}</span>
-        <span v-else-if="studio&&listening===i" class="live">{{phase==='ready'?(row.locked.includes(false)&&row.locked.includes(true)?'继续读灰色部分':row.chinesePrompt?'请用日语回答':'现在说'):phase==='waiting'?'识别中…':'准备麦克风…'}}</span>
+        <span v-else-if="playing===i&&!row.retry&&!readingComplete(row.locked)">{{row.prompt?'听对方说':row.chinesePrompt?'听中文，说日语':studio?'听示范':'お手本を聞こう'}}</span>
+        <span v-else-if="studio&&listening===i" class="live">{{phase==='ready'?(row.locked.includes(false)&&row.locked.includes(true)?'继续读灰色部分':(row.prompt||row.chinesePrompt)?'请用日语回答':'现在说'):phase==='waiting'?'识别中…':'准备麦克风…'}}</span>
         <span v-else-if="listening===i" class="live">{{phase==='ready'?'今、話してください':phase==='waiting'?'判定中…':'マイク準備中…'}}</span>
         <span v-else-if="row.retry" class="miss">×　{{studio?'还不太对':'もう少し'}}</span>
         <span v-else-if="readingComplete(row.locked)" class="pass">✓　{{studio?'正确':'正解！'}}</span>
-        <span v-else-if="studio">{{row.message?'请重试':pending===i||cue?'准备跟读…':row.played?'等待跟读':'请听示范'}}</span>
+        <span v-else-if="studio">{{row.message?'请重试':row.prompt?'准备回答…':pending===i||cue?'准备跟读…':row.played?'等待跟读':'请听示范'}}</span>
         <span v-else>{{row.played?'まねして話そう':'聞いてみよう'}}</span>
       </div>
+      <div v-if="row.prompt" class="dialogue-line" lang="ja">{{row.prompt}}</div>
       <h3 lang="ja" :class="{complete:row.retry||readingComplete(row.locked)}">
         <button v-if="highlights[i].masked" class="blank" aria-label="显示隐藏的词语" @click="revealed=true"></button><template v-for="(part,n) in highlights[i].parts" :key="n">
           <span v-if="'blank' in part&&part.blank" class="blank concealed" aria-label="待回答"></span>
@@ -493,7 +494,7 @@ onBeforeUnmount(()=>{
           <span v-else :class="{matched:part.matched}">{{part.text}}</span>
         </template>
       </h3>
-      <div class="translation" lang="zh">{{row.chinese}}</div>
+      <div class="translation" lang="zh">{{row.prompt?"请回答 · ":""}}{{row.chinese}}</div>
       <div v-if="!studio" class="controls">
         <button :class="{secondary:row.played&&playing!==i&&Recognizer&&secure}" :disabled="!synth||listening>=0" @click="play(i,!row.played)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="playing===i" d="M6 6h12v12H6z"/><path v-else d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg>
@@ -524,6 +525,7 @@ onBeforeUnmount(()=>{
   </div>
 </template>
 <style scoped>
+.dialogue-line{margin:18px auto 0;padding:12px 16px;border-radius:18px 18px 18px 4px;background:#eef3ff;color:#19366e;font-size:18px;line-height:1.55;text-align:left}
 .speaking{position:relative;text-align:center;color:#506e65}
 .help{font-size:13px;text-align:left}
 .help summary{position:absolute;top:-36px;right:-10px;display:grid;place-items:center;width:44px;height:44px;font-size:21px;cursor:pointer;list-style:none}

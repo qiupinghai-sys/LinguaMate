@@ -50,7 +50,13 @@ const requested=Number(route.query.lesson)-1
 const current=ref(unit?index:units[requested]?requested:progress.example)
 const example=computed(()=>units[current.value])
 const requestedStage=Number(route.query.stage)
-const stage=ref(current.value===1&&[2,3].includes(requestedStage)?requestedStage:1)
+const stage=ref(current.value===1&&[2,3,4].includes(requestedStage)?requestedStage:1)
+const dialogues=[
+  {prompt:'週末、どこへ行きたいですか。',japanese:'公園へ行きたいです。',chinese:'我想去公园。',hiddenWords:['公園']},
+  {prompt:'ちょっとお腹が空いた。何が食べたい？',japanese:'寿司が食べたいです。',chinese:'我想吃寿司。',hiddenWords:['寿司','食べ']},
+  {prompt:'何を飲みたいですか。',japanese:'コーヒーを飲みたいです。',chinese:'我想喝咖啡。',hiddenWords:['コーヒー','飲み']},
+  {prompt:'海で何をしたいですか。',japanese:'泳ぎたいです。',chinese:'我想游泳。',hiddenWords:['泳ぎ']}
+]
 const objectDrills=[
   {japanese:'パンを食べたいです。',chinese:'我想吃面包。'},
   {japanese:'水を飲みたいです。',chinese:'我想喝水。'},
@@ -64,6 +70,7 @@ const destinations=[
 const intro=computed(()=>introductions[current.value])
 const page=ref(0)
 const drills=computed(()=>{
+  if(stage.value===4)return dialogues
   if(stage.value===3){
     const review=objectDrills.map(item=>({
       ...item,chinesePrompt:true,hiddenWords:item.japanese.replace(/たいです。$/,'').split('を')
@@ -99,17 +106,19 @@ const drills=computed(()=>{
 })
 const gaPage=2+objectDrills.length*2
 const gaSection=computed(()=>stage.value===3&&page.value>=gaPage)
-const explanation=computed(()=>page.value<2||(gaSection.value&&page.value===gaPage))
-const drillIndex=computed(()=>page.value-2-Number(gaSection.value))
-const stepCount=computed(()=>2+drills.value.length+Number(stage.value===3))
+const introCount=computed(()=>stage.value===4?0:2)
+const explanation=computed(()=>page.value<introCount.value||(gaSection.value&&page.value===gaPage))
+const drillIndex=computed(()=>page.value-introCount.value-Number(gaSection.value))
+const stepCount=computed(()=>introCount.value+drills.value.length+Number(stage.value===3))
 const studioTitle=computed(()=>{
+  if(stage.value===4)return '对话练习 · '+(page.value+1)+' / '+dialogues.length
   const drill=drills.value[drillIndex.value]
   if(drill&&'hideAll' in drill&&drill.hideAll)return '听中文，说日语'
   if(gaSection.value)return '＿が＿たいです'
   if(stage.value===3)return '＿を＿たいです'
   return stage.value===2?'〜へ行きたいです':example.value[0]
 })
-const hasNextStage=computed(()=>current.value===1&&stage.value<3)
+const hasNextStage=computed(()=>current.value===1&&stage.value<4)
 const passed=ref(false)
 watch([current,open,page],()=>{passed.value=false})
 const paused=ref(false)
@@ -177,7 +186,7 @@ function move(step:number){
     }
     return
   }
-  if(page.value+step>=2&&page.value+step<stepCount.value){
+  if(page.value+step>=introCount.value&&page.value+step<stepCount.value){
     page.value+=step
     return
   }
