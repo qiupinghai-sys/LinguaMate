@@ -470,7 +470,7 @@ onBeforeUnmount(()=>{
         <span v-else>{{row.played?'まねして話そう':'聞いてみよう'}}</span>
       </div>
       <h3 lang="ja" :class="{complete:row.retry||readingComplete(row.locked)}">
-        <button v-if="highlights[i].masked" class="blank" aria-label="显示隐藏的动词" @click="revealed=true"></button><template v-for="(part,n) in highlights[i].parts" :key="n">
+        <button v-if="highlights[i].masked" class="blank" aria-label="显示隐藏的词语" @click="revealed=true"></button><template v-for="(part,n) in highlights[i].parts" :key="n">
           <span v-if="row.hideAll&&!revealed&&!part.matched" class="blank concealed" :style="{width:part.text.length+'em'}" aria-label="待回答"></span>
           <span v-else :class="{matched:part.matched}">{{part.text}}</span>
         </template>
